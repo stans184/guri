@@ -1,5 +1,5 @@
-import { places } from './places.js?v=5';
-import { photos } from './photos.js?v=6';
+import { places } from './places.js?v=6';
+import { photos } from './photos.js?v=7';
 import { landscape, panorama } from './scenes.js';
 import { bindMapLinks, cancelMapFallback } from './naver.js?v=5';
 

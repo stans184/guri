@@ -70,6 +70,7 @@ h1{font-size:clamp(36px,4.22vw,56px);font-weight:900;line-height:1.28;letter-spa
 .zones [aria-pressed=true] .icon{color:#f2c077}
 .zones [aria-pressed=true] b{background:#ffffff26;color:#fff}
 .note{font-size:14px;line-height:1.6;color:var(--muted);margin:12px 3px 18px}
+.note[hidden]+.browse{margin-top:16px}
 .browse{gap:15px}
 .tabs,.searchbox{gap:8px;font-size:14px}
 .tabs button,.searchbox>button,.searchbox label,.filterBody button{

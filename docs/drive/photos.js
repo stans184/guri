@@ -214,8 +214,5 @@ export const photos = {
     '8/8d/만석거.jpg'),
   // 용주사
   'yongjusa': commons('한국불교문화사업단 · CC BY-SA 4.0',
-    'e/ee/용주사4.jpg',
-    'f/fc/용주사3.JPG',
-    'b/b2/용주사2.JPG',
     'a/ae/용주사1.JPG')
 };

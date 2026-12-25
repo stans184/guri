@@ -29,8 +29,10 @@ p,h1,h2,h3,dd,.pet{word-break:keep-all;overflow-wrap:anywhere}
 .top:before{content:"";position:absolute;inset:0;z-index:-1;box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax)}
 html{scroll-padding-top:82px}
 .brand{gap:7px;font-size:23px;font-weight:900;letter-spacing:-1.35px;flex:none}
-.old{color:#61706d;gap:2px;font-size:14px;font-weight:600;padding:10px 0;white-space:nowrap}
+.old{color:#41605e;gap:2px;font-size:14px;font-weight:700;padding:10px 4px;white-space:nowrap}
 .old .icon{width:15px}
+.coupleBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.coupleBar-note{font-size:13px;font-weight:650;color:#5a6e6b}
 .tools{margin-left:auto;gap:8px;font-weight:700;font-size:14px}
 .tools button:not(.guri-chip){min-height:40px;padding:0 11px}
 #favCount{font-size:13px;color:var(--heart)}
@@ -377,7 +379,6 @@ small{font-size:13px;color:#667671}
   .searchbox>button{padding:0 12px}
   .text p{font-size:14px}
   .pet{font-size:13px}
-  .saved-txt,.share-txt{display:none}
 }
 @media(max-width:740px){
   .browse{align-items:stretch;flex-direction:column-reverse;gap:12px}
@@ -406,12 +407,15 @@ small{font-size:13px;color:#667671}
   .top{height:64px;gap:8px}
   .brand{font-size:18px;gap:3px}
   .brand img{width:30px;height:30px}
-  .old{font-size:12px;gap:0}
-  .tools{font-size:12.5px;gap:5px}
-  .tools .guri-chip{min-height:34px;padding:0 9px;font-size:12px}
-  .tools button:not(.guri-chip){padding:0 6px;gap:3px;min-height:34px}
+  .old{font-size:13px;gap:0}
+  .coupleBar{margin-bottom:10px}
+  .coupleBar-note{display:none}
+  .coupleBar .guri-pill-row{width:100%;justify-content:flex-end}
+  .coupleBar .guri-chip{min-height:34px;padding:0 11px;font-size:12.5px}
+  .tools{font-size:13px;gap:6px}
+  .tools button:not(.guri-chip){padding:0 6px;gap:4px;min-height:36px}
   .tools .icon{width:17px;height:17px}
-  .tools button.share{padding:0 9px!important;min-height:34px!important;border-radius:10px}
+  .tools button.share{padding:0 10px!important;min-height:36px!important;border-radius:11px}
   .hero{border-radius:20px;height:clamp(214px,56vw,256px);min-height:0}
   .hero:before{background:linear-gradient(to bottom,#f6edd7 0%,#f6edd7 31%,#f6edd784 46%,transparent 60%)}
   .heroText{align-self:flex-start;margin:20px 0 0 5.4%}
@@ -448,7 +452,11 @@ small{font-size:13px;color:#667671}
   .filterBody{padding-bottom:6px}
 }
 @media(max-width:410px){
-  .old{display:none}
+  .top{gap:8px}
+  .brand{font-size:17px}
+  .brand img{width:28px;height:28px}
+  .old{font-size:12.5px}
+  .saved-txt,.share-txt{display:none}
   #sheet .actions{padding-inline:12px;gap:6px}
   #sheet .actions button{min-width:44px;width:44px}
   #sheet .actions a{font-size:14px;gap:3px}

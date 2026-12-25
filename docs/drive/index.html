@@ -20,7 +20,7 @@
   <link rel="icon" href="./guri.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../home/apple-touch-icon.png">
   <link rel="stylesheet" href="../shared/couple-ui.css?v=2">
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=10">
   <script type="module" src="./app.js?v=9"></script>
 </head>
 <body>
@@ -28,13 +28,18 @@
     <a class="brand" href="./"><img src="./guri.svg" alt="" width="39" height="39">구리랑</a>
     <a class="old" href="../">← 삼구리네</a>
     <div class="tools">
-      <button id="coupleSync" class="guri-chip" type="button" aria-label="부부 동기화 및 프로필"></button>
-      <button id="coupleInbox" class="guri-chip inbox-chip" type="button" aria-label="가고 싶은 곳 후보함"></button>
       <button id="saved" aria-pressed="false"><i data-icon="heart"></i><span class="saved-txt">찜한 곳</span> <b id="favCount">0</b></button>
       <button class="share" id="share"><i data-icon="share"></i><span class="share-txt">공유</span></button>
     </div>
   </header>
   <main class="wrap">
+    <div class="coupleBar">
+      <span class="coupleBar-note">남편·아내 찜 매칭 &amp; 가고 싶은 곳 메모</span>
+      <div class="guri-pill-row">
+        <button id="coupleSync" class="guri-chip" type="button" aria-label="부부 동기화 및 프로필"></button>
+        <button id="coupleInbox" class="guri-chip inbox-chip" type="button" aria-label="가고 싶은 곳 후보함"></button>
+      </div>
+    </div>
     <section class="hero" aria-labelledby="topTitle">
       <div class="panorama" aria-hidden="true"></div>
       <div class="heroText">

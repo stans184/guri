@@ -1,22 +1,67 @@
 import {
-  PROFILES, getProfile, setProfile, partnerOf, getState, subscribe,
+  PROFILES, getProfile, setProfile, isProfileLocked, partnerOf, subscribe,
   getFavSet, getMutualFavIds, getVisitedMap, getInbox, addInboxItem, toggleInboxDone, deleteInboxItem,
   buildSyncURL, decodeSyncPayload, previewMerge, applyMergedState,
-  getSupabaseConfig, saveSupabaseConfig, getSyncStatus, testSupabaseConnection,
+  getSupabaseConfig, saveSupabaseConfig, getSyncStatus, getAuthSession,
+  testSupabaseProject, signInWithPassword, sendMagicLink, signOut, consumeAuthHash,
   pullFromSupabase, buildSupabaseInviteURL, decodeSupabaseInvite,
   escapeHTML, safeHttpUrl
 } from './sync.js';
 
-const SUPABASE_SQL = `create table if not exists public.guri_couple_state (
-  room_id text primary key,
+const SUPABASE_SQL = `-- 1) 부부 2명 화이트리스트
+create table if not exists public.guri_members (
+  email text primary key,
+  role text not null unique check (role in ('husband', 'wife')),
+  created_at timestamptz not null default now()
+);
+alter table public.guri_members enable row level security;
+revoke all on public.guri_members from anon, authenticated;
+grant select on public.guri_members to authenticated;
+drop policy if exists "guri_members_self_read" on public.guri_members;
+create policy "guri_members_self_read" on public.guri_members for select to authenticated
+  using (lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- 2) 서버 역할 검증 함수
+create or replace function public.guri_my_role() returns text
+language sql security definer stable set search_path = public as $$
+  select role from public.guri_members
+  where lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')) limit 1;
+$$;
+revoke all on function public.guri_my_role() from public;
+grant execute on function public.guri_my_role() to authenticated;
+
+-- 3) 동기화 테이블 (익명/제3자 전면 차단, 등록된 2명만 허용)
+create table if not exists public.guri_couple_state (
+  room_id text primary key default 'samguri',
   payload jsonb not null default '{}'::jsonb,
+  updated_by text,
   updated_at timestamptz not null default now()
 );
 alter table public.guri_couple_state enable row level security;
-create policy "guri_sync_read" on public.guri_couple_state for select to anon, authenticated using (true);
-create policy "guri_sync_insert" on public.guri_couple_state for insert to anon, authenticated with check (char_length(room_id) between 3 and 64);
-create policy "guri_sync_update" on public.guri_couple_state for update to anon, authenticated using (true) with check (char_length(room_id) between 3 and 64);
-alter publication supabase_realtime add table public.guri_couple_state;`;
+revoke all on public.guri_couple_state from anon;
+grant select, insert, update on public.guri_couple_state to authenticated;
+drop policy if exists "guri_sync_read" on public.guri_couple_state;
+drop policy if exists "guri_sync_insert" on public.guri_couple_state;
+drop policy if exists "guri_sync_update" on public.guri_couple_state;
+drop policy if exists "guri_couple_select" on public.guri_couple_state;
+drop policy if exists "guri_couple_insert" on public.guri_couple_state;
+drop policy if exists "guri_couple_update" on public.guri_couple_state;
+create policy "guri_couple_select" on public.guri_couple_state for select to authenticated using (public.guri_my_role() is not null);
+create policy "guri_couple_insert" on public.guri_couple_state for insert to authenticated with check (public.guri_my_role() is not null and char_length(room_id) between 3 and 64);
+create policy "guri_couple_update" on public.guri_couple_state for update to authenticated using (public.guri_my_role() is not null) with check (public.guri_my_role() is not null and char_length(room_id) between 3 and 64);
+
+-- 4) Realtime 활성화
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'guri_couple_state') then
+    alter publication supabase_realtime add table public.guri_couple_state;
+  end if;
+end $$;
+
+-- 5) 아래 두 이메일을 실제 남편·아내 이메일로 바꿔 실행하세요!
+insert into public.guri_members (email, role) values
+  ('husband@example.com', 'husband'),
+  ('wife@example.com', 'wife')
+on conflict (role) do update set email = excluded.email;`;
 
 let syncDialog, inboxDialog, mergeDialog;
 let inboxFilter = 'all';
@@ -51,39 +96,125 @@ async function copyOrShare(url, title, onToast) {
   }
 }
 
-export function openSyncModal({ onToast, initialTab = 'link' } = {}) {
+export function openSyncModal({ onToast, initialTab } = {}) {
   syncDialog = ensureDialog('guriSyncDialog');
-  let activeTab = initialTab;
+  let activeTab = initialTab || 'cloud';
+  let loginMode = 'password'; // 'password' | 'magic'
+  let showProjectSetup = !getSupabaseConfig();
 
   function renderModal() {
     const who = getProfile();
     const other = partnerOf(who);
+    const locked = isProfileLocked();
     const myFavs = getFavSet(who).size;
     const otherFavs = getFavSet(other).size;
     const mutual = getMutualFavIds().size;
     const visitedN = getVisitedMap().size;
     const cfg = getSupabaseConfig();
+    const session = getAuthSession();
     const status = getSyncStatus();
 
     syncDialog.innerHTML = `
       <div class="gm-head">
-        <h2>부부 동기화 · 프로필</h2>
+        <h2>부부 동기화 · 이메일 인증</h2>
         <button type="button" class="gm-close" data-gm-close aria-label="닫기">×</button>
       </div>
       <div class="gm-body">
         <div class="gm-tabs" role="tablist">
-          <button type="button" role="tab" data-tab="link" aria-selected="${activeTab === 'link'}">나 선택 · 링크 합치기</button>
-          <button type="button" role="tab" data-tab="cloud" aria-selected="${activeTab === 'cloud'}">실시간 동기화${cfg ? ' ✓' : ''}</button>
+          <button type="button" role="tab" data-tab="cloud" aria-selected="${activeTab === 'cloud'}">이메일 로그인${session?.role ? ' ✓' : ''}</button>
+          <button type="button" role="tab" data-tab="link" aria-selected="${activeTab === 'link'}">비로그인 링크 합치기</button>
         </div>
 
-        ${activeTab === 'link' ? `
+        ${activeTab === 'cloud' ? `
+          ${session?.role ? `
+            <div class="gm-card auth-ok">
+              <div class="gm-row" style="justify-content:space-between">
+                <span class="gm-lock-pill">✓ ${PROFILES[session.role].name} 이메일 인증됨</span>
+                <span style="font-size:12px;font-weight:750;color:#145a47">${status.connected ? '실시간 연결됨' : '동기화 대기'}</span>
+              </div>
+              <p class="gm-muted"><b>${escapeHTML(session.email)}</b> 계정으로 로그인 중이에요. 서버 화이트리스트로 본인 역할이 자동 고정되며, 제3자는 우리 기록을 볼 수 없어요.</p>
+              <div class="gm-stats">
+                <div class="gm-stat match"><b>${mutual}</b><span>둘 다 찜 ❤️×2</span></div>
+                <div class="gm-stat"><b>${myFavs}</b><span>${PROFILES[who].name} 찜</span></div>
+                <div class="gm-stat"><b>${otherFavs}</b><span>${PROFILES[other].name} 찜</span></div>
+                <div class="gm-stat"><b>${visitedN}</b><span>다녀온 곳</span></div>
+              </div>
+              <div class="gm-row">
+                <button type="button" class="gm-btn green" id="sbPull">지금 동기화</button>
+                <button type="button" class="gm-btn" id="sbInvite">${PROFILES[other].name} 폰 접속 링크</button>
+              </div>
+              <button type="button" class="gm-btn danger" id="sbSignOut">로그아웃</button>
+            </div>
+          ` : `
+            ${cfg && !showProjectSetup ? `
+              <div class="gm-card">
+                <div class="gm-row" style="justify-content:space-between">
+                  <strong style="font-size:15.5px">부부 이메일 로그인</strong>
+                  <button type="button" class="gm-btn sm" id="toggleProj">프로젝트 설정</button>
+                </div>
+                <p class="gm-muted">허용된 남편·아내 이메일 2개만 로그인할 수 있어요. 로그인하면 남편/아내가 자동으로 구분되고 실시간 동기화가 켜져요.</p>
+                <div class="gm-mode-row" role="group" aria-label="로그인 방식">
+                  <button type="button" data-lmode="password" aria-pressed="${loginMode === 'password'}">이메일 + 비밀번호</button>
+                  <button type="button" data-lmode="magic" aria-pressed="${loginMode === 'magic'}">이메일 링크(비번 없이)</button>
+                </div>
+                <form id="authLoginForm" class="gm-sec">
+                  <label class="gm-label">이메일
+                    <input id="authEmail" type="email" required autocomplete="email" placeholder="husband@example.com">
+                  </label>
+                  ${loginMode === 'password' ? `
+                    <label class="gm-label">비밀번호
+                      <input id="authPw" type="password" required autocomplete="current-password" placeholder="Supabase에 등록한 비밀번호">
+                    </label>
+                  ` : ''}
+                  <div id="authMsg"></div>
+                  <button type="submit" class="gm-btn primary">${loginMode === 'password' ? '이메일로 로그인' : '로그인 링크 메일로 받기'}</button>
+                </form>
+              </div>
+            ` : `
+              <div class="gm-card">
+                <div class="gm-row" style="justify-content:space-between">
+                  <strong style="font-size:15.5px">1단계 · Supabase 프로젝트 연결</strong>
+                  ${cfg ? '<button type="button" class="gm-btn sm" id="toggleProj">로그인으로 돌아가기</button>' : ''}
+                </div>
+                <p class="gm-muted">URL과 Anon Key는 공개 키이며, 실제 데이터는 DB의 <b>2인 이메일 화이트리스트 RLS</b>가 보호해요.</p>
+                <label class="gm-label">Supabase Project URL
+                  <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" value="${escapeHTML(cfg?.url || '')}">
+                </label>
+                <label class="gm-label">Anon Public Key
+                  <input id="sbKey" type="text" placeholder="eyJhbGciOi..." value="${escapeHTML(cfg?.anonKey || '')}">
+                </label>
+                <label class="gm-label">가족 방 코드
+                  <input id="sbRoom" type="text" placeholder="samguri" value="${escapeHTML(cfg?.roomId || 'samguri')}">
+                </label>
+                <div id="sbMsg"></div>
+                <div class="gm-row">
+                  <button type="button" class="gm-btn primary" id="sbSave">연결 확인 & 다음</button>
+                  ${cfg && !cfg.fromFile ? '<button type="button" class="gm-btn danger" id="sbClear">설정 삭제</button>' : ''}
+                </div>
+              </div>
+            `}
+          `}
+
+          <details class="gm-sql">
+            <summary>Supabase 2인 이메일 보안 설정 가이드 & SQL</summary>
+            <ol>
+              <li><b>supabase.com</b>에서 무료 프로젝트를 만드세요.</li>
+              <li><b>Authentication &gt; Providers &gt; Email</b>에서 <b>Allow new users to sign up을 끄고</b>, <b>Users &gt; Add user</b>로 남편·아내 이메일 계정 2개만 직접 생성하세요.</li>
+              <li><b>SQL Editor</b>에 아래 SQL을 붙여넣고 맨 아래 <b>남편·아내 이메일 2줄</b>만 바꿔 실행하세요.</li>
+              <li><b>Settings &gt; API</b>의 URL과 <code>anon public</code> 키를 위에 입력하거나 <code>docs/shared/config.js</code>에 적어두면 끝!</li>
+            </ol>
+            <pre>${escapeHTML(SUPABASE_SQL)}</pre>
+            <button type="button" class="gm-btn" id="sbCopySql">보안 SQL 복사하기</button>
+          </details>
+        ` : `
           <div class="gm-sec">
             <span class="gm-label">지금 보고 있는 사람</span>
+            ${locked ? `<span class="gm-lock-pill">🔒 ${PROFILES[who].name} 이메일 인증으로 자동 고정됨</span>` : ''}
             <div class="gm-who">
-              <button type="button" data-who="husband" aria-pressed="${who === 'husband'}">남편 폰</button>
-              <button type="button" data-who="wife" aria-pressed="${who === 'wife'}">아내 폰</button>
+              <button type="button" data-who="husband" aria-pressed="${who === 'husband'}" ${locked ? 'disabled' : ''}>남편 폰</button>
+              <button type="button" data-who="wife" aria-pressed="${who === 'wife'}" ${locked ? 'disabled' : ''}>아내 폰</button>
             </div>
-            <p class="gm-muted">각자 폰에서 자기 프로필을 골라 두면, 서로 찜한 곳이 겹칠 때 <b>둘 다 찜 ❤️×2</b> 배지가 자동으로 떠요.</p>
+            <p class="gm-muted">서버나 로그인 없이도 각자 폰에만 저장되며, 제3자에게는 내 기록이 보이지 않아요. 카톡으로 링크를 보내면 두 사람 데이터만 안전하게 합쳐집니다.</p>
           </div>
 
           <div class="gm-stats">
@@ -95,43 +226,6 @@ export function openSyncModal({ onToast, initialTab = 'link' } = {}) {
 
           <div class="gm-sec">
             <button type="button" class="gm-btn primary" id="gmShareSync">우리 데이터 공유해서 합치기</button>
-            <p class="gm-muted">서버 없이도 이 링크를 카톡으로 보내면 찜 목록, 다녀온 곳 후기, 가고 싶은 후보함, 여행 메모를 상대방 폰에 그대로 합칠 수 있어요.</p>
-          </div>
-        ` : `
-          <div class="gm-sec">
-            <div class="gm-status ${cfg ? (status.connected ? 'ok' : '') : ''}">
-              ${cfg
-                ? (status.connected
-                    ? `<b>실시간 연결됨</b> · 방 코드 <code>${escapeHTML(cfg.roomId)}</code>${status.lastSyncedAt ? ' · 방금 동기화' : ''}`
-                    : `<b>연결 대기 중</b> · ${escapeHTML(status.error || 'Supabase 확인 중')}`)
-                : '<b>아직 연결 안 됨</b> · Supabase 무료 프로젝트 URL과 Anon Key를 넣으면 두 폰이 자동으로 실시간 동기화돼요.'}
-            </div>
-            <label class="gm-label">Supabase Project URL
-              <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" value="${escapeHTML(cfg?.url || '')}">
-            </label>
-            <label class="gm-label">Anon Public Key
-              <input id="sbKey" type="text" placeholder="eyJhbGciOi..." value="${escapeHTML(cfg?.anonKey || '')}">
-            </label>
-            <label class="gm-label">가족 방 코드 (두 폰 동일하게)
-              <input id="sbRoom" type="text" placeholder="samguri" value="${escapeHTML(cfg?.roomId || 'samguri')}">
-            </label>
-            <div id="sbMsg"></div>
-            <div class="gm-row">
-              <button type="button" class="gm-btn primary" id="sbSave">연결 테스트 & 저장</button>
-              ${cfg ? '<button type="button" class="gm-btn green" id="sbPull">지금 동기화</button>' : ''}
-            </div>
-            ${cfg ? `
-              <div class="gm-row">
-                <button type="button" class="gm-btn green" id="sbInvite">${PROFILES[other].name} 폰에 설정 보내기</button>
-                <button type="button" class="gm-btn danger" id="sbClear">연결 해제</button>
-              </div>
-            ` : ''}
-            <details class="gm-sql">
-              <summary>Supabase 1분 설정 SQL 보기</summary>
-              <p class="gm-muted" style="margin-top:8px">1) supabase.com 무료 프로젝트 생성 → 2) SQL Editor에 아래 코드 실행 → 3) Settings &gt; API의 URL과 anon key를 위에 입력!</p>
-              <pre>${escapeHTML(SUPABASE_SQL)}</pre>
-              <button type="button" class="gm-btn" id="sbCopySql">SQL 복사하기</button>
-            </details>
           </div>
         `}
       </div>`;
@@ -144,6 +238,7 @@ export function openSyncModal({ onToast, initialTab = 'link' } = {}) {
     if (activeTab === 'link') {
       syncDialog.querySelectorAll('[data-who]').forEach(btn => {
         btn.onclick = () => {
+          if (isProfileLocked()) return;
           setProfile(btn.dataset.who);
           renderModal();
           onToast?.(`${PROFILES[btn.dataset.who].name} 프로필로 바꿨어요.`);
@@ -154,45 +249,76 @@ export function openSyncModal({ onToast, initialTab = 'link' } = {}) {
         copyOrShare(url, `삼구리네 · ${PROFILES[getProfile()].name} 데이터 합치기`, onToast);
       };
     } else {
-      const msgBox = syncDialog.querySelector('#sbMsg');
-      syncDialog.querySelector('#sbSave').onclick = async () => {
+      syncDialog.querySelector('#sbCopySql')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(SUPABASE_SQL); onToast?.('보안 SQL을 복사했어요.'); }
+        catch { onToast?.('위 SQL을 직접 선택해 복사해 주세요.'); }
+      });
+
+      syncDialog.querySelector('#toggleProj')?.addEventListener('click', () => {
+        showProjectSetup = !showProjectSetup;
+        renderModal();
+      });
+
+      syncDialog.querySelectorAll('[data-lmode]').forEach(btn => {
+        btn.onclick = () => { loginMode = btn.dataset.lmode; renderModal(); };
+      });
+
+      syncDialog.querySelector('#sbSave')?.addEventListener('click', async () => {
+        const msgBox = syncDialog.querySelector('#sbMsg');
         const nextCfg = {
           url: syncDialog.querySelector('#sbUrl').value.trim(),
           anonKey: syncDialog.querySelector('#sbKey').value.trim(),
           roomId: syncDialog.querySelector('#sbRoom').value.trim() || 'samguri'
         };
-        msgBox.innerHTML = '<div class="gm-status">연결 확인 중이에요...</div>';
-        const res = await testSupabaseConnection(nextCfg);
+        msgBox.innerHTML = '<div class="gm-status">Supabase 프로젝트 확인 중...</div>';
+        const res = await testSupabaseProject(nextCfg);
         msgBox.innerHTML = `<div class="gm-status ${res.ok ? 'ok' : 'err'}">${escapeHTML(res.message)}</div>`;
         if (res.ok) {
           saveSupabaseConfig(nextCfg);
-          await pullFromSupabase();
+          showProjectSetup = false;
           renderModal();
-          onToast?.('실시간 동기화를 연결했어요!');
+          onToast?.('프로젝트 연결 완료! 이제 이메일로 로그인해 주세요.');
         }
-      };
+      });
+
+      syncDialog.querySelector('#sbClear')?.addEventListener('click', () => {
+        saveSupabaseConfig(null);
+        showProjectSetup = true;
+        renderModal();
+        onToast?.('프로젝트 설정을 해제했어요.');
+      });
+
+      syncDialog.querySelector('#authLoginForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const msgBox = syncDialog.querySelector('#authMsg');
+        const email = syncDialog.querySelector('#authEmail').value.trim();
+        msgBox.innerHTML = '<div class="gm-status">확인 중이에요...</div>';
+        const res = loginMode === 'password'
+          ? await signInWithPassword(email, syncDialog.querySelector('#authPw').value)
+          : await sendMagicLink(email);
+        msgBox.innerHTML = `<div class="gm-status ${res.ok ? 'ok' : 'err'}">${escapeHTML(res.message)}</div>`;
+        if (res.ok && loginMode === 'password') {
+          renderModal();
+          onToast?.(res.message);
+        }
+      });
+
       syncDialog.querySelector('#sbPull')?.addEventListener('click', async () => {
         const ok = await pullFromSupabase();
         renderModal();
         onToast?.(ok ? '최신 데이터로 맞췄어요.' : '동기화에 실패했어요.');
       });
+
       syncDialog.querySelector('#sbInvite')?.addEventListener('click', () => {
         const invite = buildSupabaseInviteURL(location.origin + location.pathname);
-        copyOrShare(invite, '삼구리네 · 실시간 동기화 바로 연결', onToast);
+        copyOrShare(invite, '삼구리네 · 부부 이메일 로그인 바로 열기', onToast);
       });
-      syncDialog.querySelector('#sbClear')?.addEventListener('click', () => {
-        saveSupabaseConfig(null);
+
+      syncDialog.querySelector('#sbSignOut')?.addEventListener('click', async () => {
+        await signOut();
         renderModal();
-        onToast?.('실시간 연결을 해제했어요.');
+        onToast?.('로그아웃했어요.');
       });
-      syncDialog.querySelector('#sbCopySql').onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(SUPABASE_SQL);
-          onToast?.('SQL을 복사했어요.');
-        } catch {
-          onToast?.('위 SQL을 직접 선택해 복사해 주세요.');
-        }
-      };
     }
   }
 
@@ -305,9 +431,17 @@ export function openInboxModal({ onToast, defaultKind = 'drive' } = {}) {
 }
 
 export function checkIncomingCoupleSync({ onToast, onMerged } = {}) {
+  // 0) Magic-link email login callback (#access_token=...&refresh_token=...)
+  consumeAuthHash().then(res => {
+    if (res?.message) {
+      onToast?.(res.message);
+      if (res.ok) onMerged?.();
+    }
+  });
+
   const params = new URLSearchParams(location.search);
 
-  // 1) Supabase quick-connect invite link (?sb=...)
+  // 1) Supabase project quick-connect invite link (?sb=...) -> saves public project config, then opens email login
   const sbToken = params.get('sb');
   if (sbToken) {
     const cfg = decodeSupabaseInvite(sbToken);
@@ -315,42 +449,9 @@ export function checkIncomingCoupleSync({ onToast, onMerged } = {}) {
     cleanUrl.searchParams.delete('sb');
     history.replaceState(null, '', cleanUrl.href);
     if (cfg) {
-      mergeDialog = ensureDialog('guriMergeDialog');
-      mergeDialog.innerHTML = `
-        <div class="gm-head">
-          <h2>실시간 동기화 연결할까요?</h2>
-          <button type="button" class="gm-close" data-gm-close aria-label="닫기">×</button>
-        </div>
-        <div class="gm-body">
-          <p class="gm-muted">상대방이 보낸 삼구리네 실시간 동기화 설정이에요. 연결하면 찜한 곳, 다녀온 후기, 후보함이 자동으로 맞춰져요.</p>
-          <div class="gm-status ok">방 코드: <b>${escapeHTML(cfg.roomId)}</b></div>
-          <div class="gm-sec">
-            <span class="gm-label">이 폰의 프로필을 골라 주세요</span>
-            <div class="gm-who">
-              <button type="button" data-pick-who="wife" aria-pressed="${getProfile() === 'wife'}">아내 폰</button>
-              <button type="button" data-pick-who="husband" aria-pressed="${getProfile() === 'husband'}">남편 폰</button>
-            </div>
-          </div>
-          <div class="gm-row">
-            <button type="button" class="gm-btn" data-gm-close>취소</button>
-            <button type="button" class="gm-btn primary" id="gmAcceptSb">바로 연결하기</button>
-          </div>
-        </div>`;
-      mergeDialog.querySelectorAll('[data-gm-close]').forEach(b => b.onclick = () => mergeDialog.close());
-      mergeDialog.querySelectorAll('[data-pick-who]').forEach(b => {
-        b.onclick = () => {
-          setProfile(b.dataset.pickWho);
-          mergeDialog.querySelectorAll('[data-pick-who]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        };
-      });
-      mergeDialog.querySelector('#gmAcceptSb').onclick = async () => {
-        saveSupabaseConfig(cfg);
-        await pullFromSupabase();
-        mergeDialog.close();
-        onMerged?.();
-        onToast?.('실시간 동기화가 연결되었어요!');
-      };
-      mergeDialog.showModal();
+      saveSupabaseConfig(cfg);
+      openSyncModal({ onToast, initialTab: 'cloud' });
+      onToast?.('프로젝트를 연결했어요. 본인 이메일로 로그인해 주세요!');
       return;
     }
   }
@@ -412,10 +513,20 @@ export function bindSyncButton(btnEl, { onToast } = {}) {
   const update = () => {
     const who = getProfile();
     const st = getSyncStatus();
+    const session = getAuthSession();
     btnEl.classList.toggle('who-wife', who === 'wife');
     btnEl.classList.toggle('who-husband', who === 'husband');
-    const live = st.mode === 'supabase' && st.connected;
-    btnEl.innerHTML = `<span class="dot ${live ? 'live' : ''}"></span>${PROFILES[who].short} · ${live ? '실시간' : '동기화'}`;
+    const live = Boolean(session?.role && st.connected);
+    const waitLogin = st.mode === 'supabase' && !session?.role;
+    const dotCls = live ? 'live' : waitLogin ? 'wait' : '';
+    const text = live
+      ? `${PROFILES[session.role].short} · 실시간`
+      : session?.role
+      ? `${PROFILES[session.role].short} · 인증됨`
+      : waitLogin
+      ? '로그인'
+      : `${PROFILES[who].short} · 동기화`;
+    btnEl.innerHTML = `<span class="dot ${dotCls}"></span>${text}`;
   };
   btnEl.onclick = () => openSyncModal({ onToast });
   update();

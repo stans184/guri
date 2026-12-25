@@ -1,4 +1,4 @@
-/* 삼구리네 공통 부부 동기화 · 후보함 · 모달 스타일 */
+/* 삼구리네 공통 부부 동기화 · 이메일 인증 · 후보함 모달 스타일 */
 .guri-pill-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .guri-chip{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -9,13 +9,14 @@
 .guri-chip:hover{border-color:#176953}
 .guri-chip .dot{width:8px;height:8px;border-radius:50%;background:#c2cbc4;flex:none}
 .guri-chip .dot.live{background:#1c9c6b;box-shadow:0 0 0 3px #1c9c6b26}
+.guri-chip .dot.wait{background:#e29a32}
 .guri-chip .badge-n{background:#df5038;color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:1px 6px;line-height:1.4}
 .guri-chip.inbox-chip .badge-n{background:#176953}
 .guri-chip.who-wife{background:#fff6f2;border-color:#f0c6b5;color:#8c3318}
 .guri-chip.who-husband{background:#f2f8f5;border-color:#c6ddd1;color:#145643}
 
 dialog.guri-modal{
-  width:min(500px,94vw);border:none;border-radius:24px;max-height:min(90dvh,780px);
+  width:min(510px,94vw);border:none;border-radius:24px;max-height:min(90dvh,800px);
   padding:0;background:#fffefa;color:#163c3e;box-shadow:0 24px 100px #112c2e38;
   overscroll-behavior:contain;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif;
   letter-spacing:-.035em;
@@ -30,15 +31,22 @@ dialog.guri-modal .gm-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;ba
 dialog.guri-modal .gm-tabs button{min-height:38px;border:0;border-radius:10px;background:none;color:#526563;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 dialog.guri-modal .gm-tabs button[aria-selected=true]{background:#fff;color:#163c3e;box-shadow:0 1px 4px #163c3e14}
 dialog.guri-modal .gm-sec{display:grid;gap:10px}
-dialog.guri-modal .gm-label{font-size:13.5px;font-weight:750;color:#2c4b49}
+dialog.guri-modal .gm-card{background:#f7f6f0;border:1px solid #e6e7df;border-radius:16px;padding:14px;display:grid;gap:10px}
+dialog.guri-modal .gm-card.auth-ok{background:#edf7f1;border-color:#c6e2d1}
+dialog.guri-modal .gm-label{display:grid;gap:5px;font-size:13.5px;font-weight:750;color:#2c4b49}
 dialog.guri-modal .gm-muted{margin:0;font-size:13.5px;line-height:1.58;color:#586969;word-break:keep-all}
 dialog.guri-modal .gm-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 dialog.guri-modal .gm-who button{
-  min-height:54px;border-radius:15px;border:1.5px solid #dcded6;background:#fff;
+  min-height:52px;border-radius:15px;border:1.5px solid #dcded6;background:#fff;
   color:#3a5250;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;
   display:flex;align-items:center;justify-content:center;gap:8px;
 }
 dialog.guri-modal .gm-who button[aria-pressed=true]{background:#163c3e;border-color:#163c3e;color:#fff}
+dialog.guri-modal .gm-who button:disabled{opacity:.55;cursor:not-allowed}
+dialog.guri-modal .gm-lock-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;
+  background:#eaf5ee;color:#145a47;font-size:12.5px;font-weight:800;width:fit-content;
+}
 dialog.guri-modal .gm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 dialog.guri-modal .gm-stat{background:#f6f5ef;border:1px solid #e8e9e1;border-radius:13px;padding:10px 6px;text-align:center}
 dialog.guri-modal .gm-stat b{display:block;font-size:18px;font-weight:850;color:#163c3e}
@@ -46,26 +54,34 @@ dialog.guri-modal .gm-stat span{font-size:11.5px;color:#586969;font-weight:600}
 dialog.guri-modal .gm-stat.match{background:#fff2ed;border-color:#f6cfc1}
 dialog.guri-modal .gm-stat.match b{color:#df5038}
 dialog.guri-modal .gm-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 16px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;
   border-radius:13px;border:1px solid #d6ddd6;background:#fff;color:#163c3e;
-  font:inherit;font-size:14.5px;font-weight:750;cursor:pointer;width:100%;
+  font:inherit;font-size:14px;font-weight:750;cursor:pointer;width:100%;
 }
 dialog.guri-modal .gm-btn.primary{background:#163c3e;border-color:#163c3e;color:#fff}
 dialog.guri-modal .gm-btn.green{background:#e5f0e9;border-color:#cde0d4;color:#145a47}
 dialog.guri-modal .gm-btn.danger{background:#fff5f3;border-color:#f3cdc4;color:#b83823}
-dialog.guri-modal .gm-row{display:flex;gap:8px}
+dialog.guri-modal .gm-btn.sm{min-height:34px;font-size:12.5px;padding:0 11px;width:auto}
+dialog.guri-modal .gm-row{display:flex;gap:8px;align-items:center}
 dialog.guri-modal .gm-row>*{flex:1}
+dialog.guri-modal .gm-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+dialog.guri-modal .gm-mode-row button{
+  min-height:36px;border-radius:10px;border:1px solid #d6dcd5;background:#fff;
+  color:#4a605e;font:inherit;font-size:13px;font-weight:750;cursor:pointer;
+}
+dialog.guri-modal .gm-mode-row button[aria-pressed=true]{background:#163c3e;border-color:#163c3e;color:#fff}
 dialog.guri-modal input,dialog.guri-modal textarea,dialog.guri-modal select{
   width:100%;border:1px solid #d5dbd4;border-radius:12px;padding:10px 12px;
   background:#fff;color:#163c3e;font:inherit;font-size:14.5px;
 }
 dialog.guri-modal textarea{resize:vertical;min-height:66px;line-height:1.5}
-dialog.guri-modal .gm-status{padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.5;background:#f3f5f1;color:#395250}
+dialog.guri-modal .gm-status{padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.5;background:#f3f5f1;color:#395250;word-break:keep-all}
 dialog.guri-modal .gm-status.ok{background:#eaf5ee;color:#145a47}
 dialog.guri-modal .gm-status.err{background:#fdf0ed;color:#a8331e}
 dialog.guri-modal details.gm-sql{background:#f6f5ef;border:1px solid #e5e6de;border-radius:14px;padding:11px 13px}
 dialog.guri-modal details.gm-sql summary{font-size:13.5px;font-weight:750;cursor:pointer;color:#163c3e}
-dialog.guri-modal details.gm-sql pre{margin:10px 0 8px;padding:10px;border-radius:10px;background:#163c3e;color:#eef4f1;font-size:11.5px;overflow-x:auto;line-height:1.5}
+dialog.guri-modal details.gm-sql ol{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.6;color:#3d5553}
+dialog.guri-modal details.gm-sql pre{margin:10px 0 8px;padding:10px;border-radius:10px;background:#163c3e;color:#eef4f1;font-size:11px;overflow-x:auto;line-height:1.5}
 
 /* Inbox list */
 .gm-inbox-form{display:grid;gap:9px;padding:14px;border-radius:16px;background:#f6f5ef;border:1px solid #e6e7df}

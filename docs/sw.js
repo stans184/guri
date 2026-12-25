@@ -1,4 +1,4 @@
-const CACHE = 'samguri-v1';
+const CACHE = 'samguri-v2';
 const PRECACHE = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const PRECACHE = [
   './home/icon-512.png',
   './shared/config.js',
   './shared/sync.js',
-  './shared/couple-ui.css?v=1',
+  './shared/couple-ui.css?v=2',
   './shared/couple-ui.js',
   './shared/map-loader.js',
   './shared/weather.js',

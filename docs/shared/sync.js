@@ -3,6 +3,7 @@ import { SUPABASE_CONFIG } from './config.js';
 const STATE_KEY = 'guri.state.v2';
 const PROFILE_KEY = 'guri.profile.v1';
 const SUPA_KEY = 'guri.supabase.v1';
+const AUTH_KEY = 'guri.auth.v1';
 
 // Legacy localStorage keys preserved and migrated seamlessly
 const LEGACY_FAVS_KEY = 'guri.weekends.favorites.v1';
@@ -135,7 +136,47 @@ function normalizeState(raw) {
   return base;
 }
 
+// --- Auth Session Storage ---
+let authSession = loadAuthSession();
+
+function loadAuthSession() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+    if (raw && raw.access_token && raw.refresh_token) {
+      return {
+        access_token: String(raw.access_token),
+        refresh_token: String(raw.refresh_token),
+        expires_at: Number(raw.expires_at) || 0,
+        email: String(raw.email || ''),
+        role: raw.role === 'wife' ? 'wife' : raw.role === 'husband' ? 'husband' : ''
+      };
+    }
+  } catch {}
+  return null;
+}
+
+function persistAuthSession(next) {
+  authSession = next;
+  try {
+    if (next) localStorage.setItem(AUTH_KEY, JSON.stringify(next));
+    else localStorage.removeItem(AUTH_KEY);
+  } catch {}
+  if (next?.role) {
+    try { localStorage.setItem(PROFILE_KEY, next.role); } catch {}
+  }
+  emit('auth');
+}
+
+export function getAuthSession() {
+  return authSession ? { email: authSession.email, role: authSession.role, expiresAt: authSession.expires_at } : null;
+}
+
+export function isProfileLocked() {
+  return Boolean(authSession?.role);
+}
+
 export function getProfile() {
+  if (authSession?.role === 'husband' || authSession?.role === 'wife') return authSession.role;
   try {
     const saved = localStorage.getItem(PROFILE_KEY);
     if (saved === 'husband' || saved === 'wife') return saved;
@@ -144,6 +185,7 @@ export function getProfile() {
 }
 
 export function hasChosenProfile() {
+  if (authSession?.role) return true;
   try {
     const saved = localStorage.getItem(PROFILE_KEY);
     return saved === 'husband' || saved === 'wife';
@@ -153,6 +195,8 @@ export function hasChosenProfile() {
 }
 
 export function setProfile(who) {
+  // When signed in with a verified couple email, role is locked to the server-verified member role.
+  if (authSession?.role) return authSession.role;
   const next = who === 'wife' ? 'wife' : 'husband';
   try { localStorage.setItem(PROFILE_KEY, next); } catch {}
   emit('profile');
@@ -748,13 +792,14 @@ export function buildSyncURL(baseHref = location.origin + location.pathname) {
   return url.href;
 }
 
-// --- Supabase Realtime Sync (Optional, Zero-Dependency) ---
-let syncStatus = { mode: 'local', connected: false, lastSyncedAt: 0, error: '' };
+// --- Supabase Email Auth + 2-Person Whitelist Realtime Sync ---
+let syncStatus = { mode: 'local', connected: false, authenticated: false, lastSyncedAt: 0, error: '' };
 let pushTimer = null;
 let ws = null;
 let hbTimer = null;
 let reconnectTimer = null;
 let rtRef = 1;
+let refreshPromise = null;
 
 export function getSupabaseConfig() {
   try {
@@ -763,7 +808,8 @@ export function getSupabaseConfig() {
       return {
         url: String(saved.url).replace(/\/+$/, ''),
         anonKey: String(saved.anonKey).trim(),
-        roomId: String(saved.roomId || 'samguri').trim() || 'samguri'
+        roomId: String(saved.roomId || 'samguri').trim() || 'samguri',
+        fromFile: false
       };
     }
   } catch {}
@@ -771,7 +817,8 @@ export function getSupabaseConfig() {
     return {
       url: String(SUPABASE_CONFIG.url).replace(/\/+$/, ''),
       anonKey: String(SUPABASE_CONFIG.anonKey).trim(),
-      roomId: String(SUPABASE_CONFIG.roomId || 'samguri').trim() || 'samguri'
+      roomId: String(SUPABASE_CONFIG.roomId || 'samguri').trim() || 'samguri',
+      fromFile: true
     };
   }
   return null;
@@ -781,15 +828,18 @@ export function saveSupabaseConfig(cfg) {
   disconnectRealtime();
   if (!cfg || !cfg.url || !cfg.anonKey) {
     try { localStorage.removeItem(SUPA_KEY); } catch {}
-    syncStatus = { mode: 'local', connected: false, lastSyncedAt: 0, error: '' };
+    persistAuthSession(null);
+    syncStatus = { mode: 'local', connected: false, authenticated: false, lastSyncedAt: 0, error: '' };
     emit('sync');
     return;
   }
+  const prev = getSupabaseConfig();
   const clean = {
     url: String(cfg.url).trim().replace(/\/+$/, ''),
     anonKey: String(cfg.anonKey).trim(),
     roomId: String(cfg.roomId || 'samguri').trim() || 'samguri'
   };
+  if (prev && prev.url !== clean.url) persistAuthSession(null);
   try { localStorage.setItem(SUPA_KEY, JSON.stringify(clean)); } catch {}
   initSupabaseSync();
 }
@@ -797,6 +847,7 @@ export function saveSupabaseConfig(cfg) {
 export function buildSupabaseInviteURL(baseHref = location.origin + location.pathname) {
   const cfg = getSupabaseConfig();
   if (!cfg) return '';
+  // Only shares public project URL + anon key + room code. Never includes credentials or tokens.
   const url = new URL(baseHref);
   url.searchParams.set('sb', toBase64Url(JSON.stringify({ u: cfg.url, k: cfg.anonKey, r: cfg.roomId })));
   return url.href;
@@ -814,45 +865,256 @@ export function getSyncStatus() {
   return { ...syncStatus };
 }
 
-function supabaseHeaders(cfg) {
+function authHeaders(cfg, accessToken) {
   return {
     apikey: cfg.anonKey,
-    Authorization: 'Bearer ' + cfg.anonKey,
+    Authorization: 'Bearer ' + (accessToken || cfg.anonKey),
     'Content-Type': 'application/json'
   };
 }
 
-export async function testSupabaseConnection(cfg) {
+function parseJwtEmail(jwt) {
+  try {
+    const part = String(jwt).split('.')[1];
+    if (!part) return '';
+    const payload = JSON.parse(fromBase64Url(part));
+    return String(payload?.email || '');
+  } catch {
+    return '';
+  }
+}
+
+async function verifyMemberRole(cfg, accessToken) {
+  const res = await fetch(`${cfg.url}/rest/v1/rpc/guri_my_role`, {
+    method: 'POST',
+    headers: authHeaders(cfg, accessToken),
+    body: '{}'
+  });
+  if (res.status === 404) {
+    return { ok: false, role: null, message: 'Supabase SQL(guri_members / guri_my_role)을 먼저 실행해 주세요.' };
+  }
+  if (!res.ok) {
+    return { ok: false, role: null, message: `권한 확인 실패 (HTTP ${res.status})` };
+  }
+  const role = await res.json();
+  if (role === 'husband' || role === 'wife') {
+    return { ok: true, role, message: `${PROFILES[role].name} 계정으로 인증되었어요!` };
+  }
+  return {
+    ok: false,
+    role: null,
+    message: '등록된 부부 이메일(guri_members)이 아니어서 접근이 차단되었어요.'
+  };
+}
+
+async function finalizeSession(cfg, tokenJson) {
+  const access = tokenJson.access_token;
+  const refresh = tokenJson.refresh_token;
+  const expiresAt = tokenJson.expires_at
+    ? Number(tokenJson.expires_at) * 1000
+    : Date.now() + (Number(tokenJson.expires_in) || 3600) * 1000;
+  const email = tokenJson.user?.email || parseJwtEmail(access);
+
+  const check = await verifyMemberRole(cfg, access);
+  if (!check.ok) {
+    // Reject non-whitelisted accounts immediately
+    await signOut();
+    return check;
+  }
+
+  persistAuthSession({
+    access_token: access,
+    refresh_token: refresh,
+    expires_at: expiresAt,
+    email,
+    role: check.role
+  });
+
+  syncStatus = { mode: 'supabase', connected: false, authenticated: true, lastSyncedAt: 0, error: '' };
+  emit('sync');
+  await pullFromSupabase();
+  connectRealtime(cfg);
+  return { ok: true, role: check.role, email, message: `${PROFILES[check.role].name} (${email}) 인증 완료!` };
+}
+
+export async function signInWithPassword(email, password) {
+  const cfg = getSupabaseConfig();
+  if (!cfg) return { ok: false, message: '먼저 Supabase Project URL과 Anon Key를 입력해 주세요.' };
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !password) return { ok: false, message: '이메일과 비밀번호를 모두 입력해 주세요.' };
+
+  try {
+    const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: authHeaders(cfg),
+      body: JSON.stringify({ email: cleanEmail, password })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      const msg = data.error_description || data.msg || '이메일 또는 비밀번호가 맞지 않아요.';
+      return { ok: false, message: /invalid login/i.test(msg) ? '이메일 또는 비밀번호가 맞지 않아요.' : msg };
+    }
+    return await finalizeSession(cfg, data);
+  } catch {
+    return { ok: false, message: '네트워크 오류로 로그인하지 못했어요.' };
+  }
+}
+
+export async function sendMagicLink(email) {
+  const cfg = getSupabaseConfig();
+  if (!cfg) return { ok: false, message: '먼저 Supabase Project URL과 Anon Key를 입력해 주세요.' };
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) return { ok: false, message: '이메일 주소를 입력해 주세요.' };
+
+  try {
+    const redirectTo = typeof location !== 'undefined' ? (location.origin + location.pathname) : '';
+    const res = await fetch(`${cfg.url}/auth/v1/otp`, {
+      method: 'POST',
+      headers: authHeaders(cfg),
+      body: JSON.stringify({
+        email: cleanEmail,
+        create_user: false, // Prevents any third party from signing up!
+        data: {},
+        gotrue_meta_security: {},
+        ...(redirectTo ? { email_redirect_to: redirectTo } : {})
+      })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const msg = data.msg || data.error_description || '';
+      if (/signups not allowed|user not found/i.test(msg)) {
+        return { ok: false, message: '등록된 부부 이메일이 아니에요. Supabase Users에 먼저 추가해 주세요.' };
+      }
+      return { ok: false, message: msg || `메일 전송 실패 (HTTP ${res.status})` };
+    }
+    return { ok: true, message: '로그인 링크를 메일로 보냈어요. 메일함에서 링크를 눌러 주세요!' };
+  } catch {
+    return { ok: false, message: '네트워크 오류로 메일을 보내지 못했어요.' };
+  }
+}
+
+let consumeHashPromise = null;
+export async function consumeAuthHash() {
+  if (consumeHashPromise) return consumeHashPromise;
+  if (typeof location === 'undefined' || !location.hash) return null;
+  if (!location.hash.includes('access_token=') || !location.hash.includes('refresh_token=')) return null;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const access_token = params.get('access_token');
+  const refresh_token = params.get('refresh_token');
+  const expires_in = Number(params.get('expires_in')) || 3600;
+  // Clean sensitive tokens out of URL bar immediately
+  if (typeof history !== 'undefined') {
+    const clean = new URL(location.href);
+    clean.hash = '';
+    history.replaceState(null, '', clean.href);
+  }
+  const cfg = getSupabaseConfig();
+  if (!cfg || !access_token || !refresh_token) return null;
+  consumeHashPromise = finalizeSession(cfg, { access_token, refresh_token, expires_in });
+  return consumeHashPromise;
+}
+
+export async function signOut() {
+  const cfg = getSupabaseConfig();
+  const token = authSession?.access_token;
+  disconnectRealtime();
+  persistAuthSession(null);
+  syncStatus = { mode: cfg ? 'supabase' : 'local', connected: false, authenticated: false, lastSyncedAt: 0, error: '' };
+  emit('sync');
+  if (cfg && token) {
+    fetch(`${cfg.url}/auth/v1/logout`, {
+      method: 'POST',
+      headers: authHeaders(cfg, token)
+    }).catch(() => {});
+  }
+}
+
+async function ensureValidToken(cfg) {
+  if (!authSession?.access_token) return null;
+  if (authSession.expires_at && Date.now() < authSession.expires_at - 90000) {
+    return authSession.access_token;
+  }
+  if (!authSession.refresh_token) {
+    await signOut();
+    return null;
+  }
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: authHeaders(cfg),
+        body: JSON.stringify({ refresh_token: authSession.refresh_token })
+      });
+      if (!res.ok) throw new Error('refresh failed');
+      const data = await res.json();
+      if (!data.access_token) throw new Error('no token');
+      const expiresAt = data.expires_at
+        ? Number(data.expires_at) * 1000
+        : Date.now() + (Number(data.expires_in) || 3600) * 1000;
+      const roleCheck = await verifyMemberRole(cfg, data.access_token);
+      if (!roleCheck.ok) {
+        await signOut();
+        return null;
+      }
+      persistAuthSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || authSession.refresh_token,
+        expires_at: expiresAt,
+        email: data.user?.email || authSession.email,
+        role: roleCheck.role
+      });
+      // Update realtime socket JWT if connected
+      if (ws?.readyState === WebSocket.OPEN) {
+        const topic = `realtime:public:guri_couple_state:room_id=eq.${cfg.roomId}`;
+        ws.send(JSON.stringify({ topic, event: 'access_token', payload: { access_token: data.access_token }, ref: String(rtRef++) }));
+      }
+      return data.access_token;
+    } catch {
+      await signOut();
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
+}
+
+export async function testSupabaseProject(cfg) {
   const clean = {
     url: String(cfg.url || '').trim().replace(/\/+$/, ''),
     anonKey: String(cfg.anonKey || '').trim(),
     roomId: String(cfg.roomId || 'samguri').trim() || 'samguri'
   };
   if (!/^https:\/\/[a-z0-9.-]+/i.test(clean.url) || !clean.anonKey) {
-    return { ok: false, message: 'Supabase URL과 Anon Key를 정확히 입력해 주세요.' };
+    return { ok: false, message: 'Supabase Project URL과 Anon Key를 정확히 입력해 주세요.' };
   }
   try {
-    const endpoint = `${clean.url}/rest/v1/guri_couple_state?room_id=eq.${encodeURIComponent(clean.roomId)}&select=room_id,updated_at`;
-    const res = await fetch(endpoint, { headers: supabaseHeaders(clean) });
-    if (res.ok) return { ok: true, message: '연결 성공! 이제 두 폰이 실시간으로 맞춰져요.' };
-    if (res.status === 404 || res.status === 400) {
-      return { ok: false, message: '테이블이 아직 없어요. 아래 SQL을 Supabase SQL Editor에서 먼저 실행해 주세요.' };
-    }
-    if (res.status === 401 || res.status === 403) {
-      return { ok: false, message: 'Anon Key나 RLS 권한을 확인해 주세요.' };
-    }
-    return { ok: false, message: `연결 오류 (HTTP ${res.status})` };
+    const res = await fetch(`${clean.url}/auth/v1/settings`, {
+      headers: { apikey: clean.anonKey }
+    });
+    if (res.ok) return { ok: true, message: '프로젝트 연결 확인! 이제 부부 이메일로 로그인해 주세요.' };
+    if (res.status === 401 || res.status === 403) return { ok: false, message: 'Anon Public Key가 맞지 않아요.' };
+    return { ok: false, message: `프로젝트 확인 오류 (HTTP ${res.status})` };
   } catch {
-    return { ok: false, message: '네트워크 연결을 확인해 주세요.' };
+    return { ok: false, message: '네트워크 연결이나 URL을 확인해 주세요.' };
   }
 }
 
 export async function pullFromSupabase() {
   const cfg = getSupabaseConfig();
-  if (!cfg) return false;
+  if (!cfg || !authSession) return false;
+  const token = await ensureValidToken(cfg);
+  if (!token) return false;
+
   try {
     const endpoint = `${cfg.url}/rest/v1/guri_couple_state?room_id=eq.${encodeURIComponent(cfg.roomId)}&select=payload,updated_at`;
-    const res = await fetch(endpoint, { headers: supabaseHeaders(cfg) });
+    const res = await fetch(endpoint, { headers: authHeaders(cfg, token) });
+    if (res.status === 401 || res.status === 403) {
+      syncStatus = { mode: 'supabase', connected: false, authenticated: true, lastSyncedAt: syncStatus.lastSyncedAt, error: '접근 권한 없음 (guri_members 이메일 확인)' };
+      emit('sync');
+      return false;
+    }
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const rows = await res.json();
     if (Array.isArray(rows) && rows.length && rows[0].payload) {
@@ -866,11 +1128,11 @@ export async function pullFromSupabase() {
     } else {
       await pushToSupabase();
     }
-    syncStatus = { mode: 'supabase', connected: true, lastSyncedAt: Date.now(), error: '' };
+    syncStatus = { mode: 'supabase', connected: true, authenticated: true, lastSyncedAt: Date.now(), error: '' };
     emit('sync');
     return true;
   } catch (err) {
-    syncStatus = { mode: 'supabase', connected: false, lastSyncedAt: syncStatus.lastSyncedAt, error: String(err?.message || '동기화 대기 중') };
+    syncStatus = { mode: 'supabase', connected: false, authenticated: Boolean(authSession), lastSyncedAt: syncStatus.lastSyncedAt, error: String(err?.message || '동기화 대기 중') };
     emit('sync');
     return false;
   }
@@ -878,31 +1140,35 @@ export async function pullFromSupabase() {
 
 export async function pushToSupabase() {
   const cfg = getSupabaseConfig();
-  if (!cfg) return false;
+  if (!cfg || !authSession) return false;
+  const token = await ensureValidToken(cfg);
+  if (!token) return false;
+
   try {
     const endpoint = `${cfg.url}/rest/v1/guri_couple_state?on_conflict=room_id`;
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { ...supabaseHeaders(cfg), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      headers: { ...authHeaders(cfg, token), Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify({
         room_id: cfg.roomId,
         payload: state,
+        updated_by: authSession.role || authSession.email,
         updated_at: new Date().toISOString()
       })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    syncStatus = { mode: 'supabase', connected: true, lastSyncedAt: Date.now(), error: '' };
+    syncStatus = { mode: 'supabase', connected: true, authenticated: true, lastSyncedAt: Date.now(), error: '' };
     emit('sync');
     return true;
   } catch (err) {
-    syncStatus = { mode: 'supabase', connected: false, lastSyncedAt: syncStatus.lastSyncedAt, error: String(err?.message || '전송 실패') };
+    syncStatus = { mode: 'supabase', connected: false, authenticated: Boolean(authSession), lastSyncedAt: syncStatus.lastSyncedAt, error: String(err?.message || '전송 실패') };
     emit('sync');
     return false;
   }
 }
 
 function scheduleSupabasePush() {
-  if (!getSupabaseConfig()) return;
+  if (!getSupabaseConfig() || !authSession) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => { pushToSupabase(); }, 350);
 }
@@ -913,17 +1179,23 @@ function disconnectRealtime() {
   if (ws) { try { ws.close(); } catch {} ws = null; }
 }
 
-function connectRealtime(cfg) {
+async function connectRealtime(cfg) {
   disconnectRealtime();
+  if (!authSession || typeof WebSocket === 'undefined') return;
+  const token = await ensureValidToken(cfg);
+  if (!token) return;
   try {
     const wsUrl = cfg.url.replace(/^http/i, 'ws') + `/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.anonKey)}&vsn=1.0.0`;
     ws = new WebSocket(wsUrl);
     const topic = `realtime:public:guri_couple_state:room_id=eq.${cfg.roomId}`;
     ws.onopen = () => {
+      // Authenticate realtime subscription with user's JWT so RLS allows ONLY the 2 whitelisted emails
       ws.send(JSON.stringify({
         topic,
         event: 'phx_join',
         payload: {
+          user_token: token,
+          access_token: token,
           config: {
             postgres_changes: [{ event: '*', schema: 'public', table: 'guri_couple_state', filter: `room_id=eq.${cfg.roomId}` }]
           }
@@ -946,17 +1218,18 @@ function connectRealtime(cfg) {
             state = merged;
             saveLocal(false);
           }
-          syncStatus = { mode: 'supabase', connected: true, lastSyncedAt: Date.now(), error: '' };
+          syncStatus = { mode: 'supabase', connected: true, authenticated: true, lastSyncedAt: Date.now(), error: '' };
           emit('sync');
         }
       } catch {}
     };
     ws.onclose = () => {
       clearInterval(hbTimer);
-      if (getSupabaseConfig()) {
+      if (getSupabaseConfig() && authSession) {
         reconnectTimer = setTimeout(() => {
           const c = getSupabaseConfig();
-          if (c && !document.hidden) connectRealtime(c);
+          const hidden = typeof document !== 'undefined' && document.hidden;
+          if (c && authSession && !hidden) connectRealtime(c);
         }, 5000);
       }
     };
@@ -967,27 +1240,39 @@ let initialized = false;
 export function initSupabaseSync() {
   const cfg = getSupabaseConfig();
   if (!cfg) {
-    syncStatus = { mode: 'local', connected: false, lastSyncedAt: 0, error: '' };
+    syncStatus = { mode: 'local', connected: false, authenticated: false, lastSyncedAt: 0, error: '' };
     emit('sync');
     return;
   }
-  syncStatus = { mode: 'supabase', connected: false, lastSyncedAt: 0, error: '' };
-  emit('sync');
-  pullFromSupabase();
-  connectRealtime(cfg);
+
+  // Handle magic-link callback tokens in URL hash if returning from email
+  consumeAuthHash().then(res => {
+    if (res) return;
+    if (authSession) {
+      syncStatus = { mode: 'supabase', connected: false, authenticated: true, lastSyncedAt: 0, error: '' };
+      emit('sync');
+      pullFromSupabase();
+      connectRealtime(cfg);
+    } else {
+      syncStatus = { mode: 'supabase', connected: false, authenticated: false, lastSyncedAt: 0, error: '' };
+      emit('sync');
+    }
+  });
+
   if (!initialized && typeof document !== 'undefined' && typeof window !== 'undefined') {
     initialized = true;
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && getSupabaseConfig()) {
+      if (!document.hidden && getSupabaseConfig() && authSession) {
         pullFromSupabase();
         if (!ws || ws.readyState !== WebSocket.OPEN) connectRealtime(getSupabaseConfig());
       }
     });
     window.addEventListener('online', () => {
-      if (getSupabaseConfig()) pullFromSupabase();
+      if (getSupabaseConfig() && authSession) pullFromSupabase();
     });
     window.addEventListener('storage', e => {
-      if (e.key === STATE_KEY || e.key === PROFILE_KEY) {
+      if (e.key === STATE_KEY || e.key === PROFILE_KEY || e.key === AUTH_KEY) {
+        authSession = loadAuthSession();
         state = loadState();
         emit('state');
       }
@@ -996,7 +1281,7 @@ export function initSupabaseSync() {
 }
 
 export function registerPWA(swRelativePath) {
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register(swRelativePath).catch(() => {});
     });

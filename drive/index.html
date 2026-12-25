@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="수원 정자3동에서 한 시간 안에 갈 수 있는 주말 나들이 30곳. 구리와 함께 앉을 자리부터 길찾기까지.">
+  <meta property="og:title" content="구리랑 주말 드라이브">
+  <meta property="og:description" content="수원에서 출발하는 반려견 동반 나들이 30곳. 이번 주말엔 어디 갈까?">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="https://stans184.github.io/guri/drive/weekend.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="호숫가로 드라이브를 떠나는 구리">
+  <title>구리랑 주말 드라이브 · 수원 출발 30곳</title>
+  <link rel="icon" href="./guri.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="./"><img src="./guri.svg" alt="" width="39" height="39">구리랑</a>
+    <a class="old" href="../">강원 여행 <i data-icon="external"></i></a>
+    <div class="tools">
+      <button id="saved" aria-pressed="false"><i data-icon="heart"></i>찜한 곳 <b id="favCount">0</b></button>
+      <button class="share" id="share"><i data-icon="share"></i>공유</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="topTitle">
+      <div class="panorama" aria-hidden="true"></div>
+      <div class="heroText">
+        <span class="kicker" lang="en">WEEKEND DRIVE</span>
+        <h1 id="topTitle">구리랑 주말 드라이브</h1>
+        <button id="basis"><i data-icon="pin"></i> 정자3동 행정복지센터 출발<span>·</span>편도 1시간 이내 <i data-icon="info"></i></button>
+      </div>
+    </section>
+    <section class="finder" aria-label="장소 찾기">
+      <div class="browse">
+        <div class="tabs" role="group" aria-label="둘러보기">
+          <button data-mode="all" aria-pressed="true">전체</button>
+          <button data-mode="five" aria-pressed="false"><i data-icon="star"></i>추천 5곳</button>
+          <button data-mode="inside" aria-pressed="false"><i data-icon="paw"></i>실내 동반</button>
+          <button data-mode="near" aria-pressed="false"><i data-icon="car"></i>30분 이내</button>
+        </div>
+        <div class="searchbox">
+          <label><i data-icon="search"></i><input id="query" type="search" placeholder="장소, 동네, 메뉴 검색" aria-label="장소, 동네, 메뉴 검색" autocomplete="off" enterkeyhint="search"></label>
+          <button id="filter" aria-label="상세 필터" aria-haspopup="dialog"><i data-icon="filter"></i><span>필터</span><b hidden id="filterN"></b></button>
+        </div>
+      </div>
+      <div class="active" id="active"></div>
+      <div class="listhead">
+        <h2 aria-live="polite" aria-atomic="true" id="count">드라이브 장소</h2>
+        <label class="sort"><i data-icon="sort"></i><select aria-label="정렬" id="order">
+          <option value="pick">추천순</option><option value="time">가까운순</option><option value="name">가나다순</option>
+        </select><i data-icon="down"></i></label>
+      </div>
+    </section>
+    <section class="cards" aria-label="추천 장소 목록" id="cards"></section>
+    <section id="empty" hidden>
+      <i data-icon="heart"></i><h2></h2><p></p><button id="reset">전체 장소 보기</button>
+    </section>
+    <noscript>장소를 둘러보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+    <footer>
+      <div><b>수원 정자3동 행정복지센터 기준</b>
+        <p>2026년 12월 26일 토요일 오전 10시 30분 출발로 조회한 네이버 지도 예상 시간이에요. 실시간 교통과 영업 정보는 출발 전에 확인해 주세요.</p>
+        <p>그림은 분위기를 담은 일러스트예요. 실제 사진은 각 장소의 네이버 지도에서 볼 수 있어요.</p>
+      </div>
+      <a href="#topTitle">맨 위로 <i data-icon="up"></i></a>
+    </footer>
+  </main>
+  <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+  <dialog id="filters" aria-labelledby="filterTitle">
+    <div class="dialoghead"><h2 id="filterTitle">상세 필터</h2><button data-dismiss aria-label="필터 닫기"><i data-icon="close"></i></button></div>
+    <div id="filterBody" class="filterBody"></div>
+    <div class="actions"><button id="clear">초기화</button><button class="primary" id="apply">적용</button></div>
+  </dialog>
+  <dialog id="info" aria-labelledby="infoTitle" class="simple">
+    <div class="dialoghead"><h2 id="infoTitle">드라이브 기준</h2><button data-dismiss aria-label="안내 닫기"><i data-icon="close"></i></button></div>
+    <div class="infoBody">
+      <h3>출발지</h3><p>수원시 장안구 대평로 85<br>정자3동 행정복지센터</p>
+      <h3>차로 1시간 이내</h3><p>네이버 지도에서 2026년 12월 26일(토) 오전 10시 30분에 출발한다고 설정했어요. 편도 예상 시간이라 교통이나 날씨에 따라 달라지고 주차 시간은 빠져 있어요.</p>
+      <h3>구리가 앉을 자리</h3><p>‘실내 동반’에는 본관과 별채 등 실내 좌석을 안내한 곳만 담았어요. 온실과 야외석은 따로 구분했어요. 2026년 12월 25일에 확인한 매장 안내와 방문 후기를 바탕으로 정리했어요. 규정이나 영업시간은 바뀔 수 있어요.</p>
+      <h3>둘이 고르는 방법</h3><p>하트로 찜하면 이 브라우저에 저장돼요. ‘찜한 곳’을 열고 공유하면 선택한 목록을 링크로 보낼 수 있어요. 상대방의 찜 목록은 그대로예요.</p>
+    </div>
+  </dialog>
+  <dialog id="copy" class="simple" aria-labelledby="copyTitle">
+    <div class="dialoghead"><h2 id="copyTitle">링크 공유</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+    <div class="infoBody"><p>링크를 길게 눌러 복사해 주세요.</p><input readonly aria-label="공유 링크"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

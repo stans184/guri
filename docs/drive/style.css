@@ -36,7 +36,7 @@ html{scroll-padding-top:82px}
 #favCount{font-size:13px;color:var(--heart)}
 #saved .heart{color:var(--heart)}
 #saved[aria-pressed=true] .heart,.like[aria-pressed=true] .heart{fill:var(--heart);color:var(--heart)}
-.share{border:1px solid #d6ddd6;border-radius:13px;padding:0 16px!important;background:white}
+button.share{border:1px solid #d6ddd6;border-radius:13px;padding:0 16px!important;background:white}
 .hero{
   position:relative;isolation:isolate;overflow:hidden;border-radius:26px;
   height:clamp(232px,21.2vw,262px);background:#f6edd7;
@@ -83,7 +83,7 @@ h1{font-size:clamp(36px,4.22vw,56px);font-weight:900;line-height:1.28;letter-spa
 .listhead{margin-top:22px}
 h2{font-size:20px;font-weight:800;letter-spacing:-.055em;line-height:1.4}
 #count em{color:var(--green);font-style:normal;margin-left:2px;font-weight:800}
-.sort{position:relative;font-size:14px;font-weight:600;color:var(--muted)}
+label.sort{position:relative;font-size:14px;font-weight:600;color:var(--muted)}
 .sort .icon{position:absolute;width:16px;pointer-events:none}
 .sort .down{right:0}
 .sort select{padding:7px 18px 7px 21px;appearance:none;-webkit-appearance:none;text-align:right;direction:rtl}
@@ -162,7 +162,7 @@ small{font-size:13px;color:#667671}
 @media(hover:hover){
   .card:hover{box-shadow:0 8px 24px #2c372117;transform:translateY(-3px)}
   .like:hover{color:var(--heart)}
-  .tabs button:hover,.filterBody button:hover,#filter:hover,.share:hover{border-color:var(--green)}
+  .tabs button:hover,.filterBody button:hover,#filter:hover,button.share:hover{border-color:var(--green)}
   .old:hover,#basis:hover{color:#955327}
 }
 @media(max-width:1020px){
@@ -224,14 +224,14 @@ small{font-size:13px;color:#667671}
   .tools{font-size:13px;gap:7px}
   .tools button{padding:0 4px;gap:4px}
   .tools .icon{width:17px;height:17px}
-  .tools .share{padding:0 10px!important;min-height:36px;border-radius:11px}
+  .tools button.share{padding:0 10px!important;min-height:36px;border-radius:11px}
   .hero{border-radius:20px;height:clamp(214px,56vw,256px);min-height:0}
   .hero:before{background:linear-gradient(to bottom,#f6edd7 0%,#f6edd7 31%,#f6edd784 46%,transparent 60%)}
   .heroText{align-self:flex-start;margin:20px 0 0 5.4%}
   .heroText h1{font-size:clamp(26px,7.65vw,36px);line-height:1.25;margin:6px 0 2px}
   .kicker{font-size:9px;font-weight:800;gap:7px}
   .kicker:before{width:20px;height:2px}
-  .panorama svg{width:165%;height:auto;right:-1%}
+  .panorama svg{width:min(165%,835px);height:auto;right:-1%}
   #basis{font-size:13px;gap:4px;min-height:28px}
   #basis .icon{width:14px}
   .finder{margin:16px 0 10px}

@@ -39,8 +39,10 @@ let filters = {...defaults}, draft, mode = 'all', showSaved = false;
 let favs = new Set(), timer;
 const asIds = data => Array.isArray(data) ? data.filter(id=>byId.has(id)) : [];
 try { favs = new Set(asIds(JSON.parse(localStorage.getItem(storageKey)))); } catch {}
-const sharedIds = new Set(asIds(new URLSearchParams(location.search).get('list')?.split(',')));
+const params = new URLSearchParams(location.search);
+const sharedIds = new Set(asIds(params.get('list')?.split(',')));
 let shared = sharedIds.size > 0;
+if (!shared && params.get('view') === 'five') mode='five';
 const sheet = $('#sheet'), filterPanel = $('#filters'), cards = $('#cards');
 
 function hint(message) {
@@ -133,7 +135,15 @@ $('#saved').onclick=()=>{
   reset(!showSaved);
   window.scrollTo(0,0);
 };
-$$('[data-mode]').forEach(el=>el.onclick=()=>{mode=el.dataset.mode;render();});
+$$('[data-mode]').forEach(el=>el.onclick=()=>{
+  mode=el.dataset.mode;
+  if(!shared && !showSaved) {
+    const url=baseURL();
+    if(mode==='five') url.searchParams.set('view','five');
+    history.replaceState(null,'',url);
+  }
+  render();
+});
 $('#active').onclick=e=>{
   const k=e.target.closest('[data-clear]')?.dataset.clear;
   if (k==='saved') showSaved=false;
@@ -252,7 +262,10 @@ async function share(p){
   else {
     const list=selection();
     if(!list.length) return hint('공유할 장소가 없어요.');
-    if(list.length!==places.length || showSaved || shared) {
+    if(mode==='five' && list.length===picks.length && list.every((p,i)=>p===picks[i])) {
+      url.searchParams.set('view','five');
+      title+=' · 추천 5곳';
+    } else if(list.length!==places.length || showSaved || shared) {
       url.searchParams.set('list',list.map(item=>item.id).join(','));
       title+=' · 같이 볼 '+list.length+'곳';
     }

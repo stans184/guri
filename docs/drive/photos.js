@@ -4,10 +4,13 @@
 const base = 'https://files.ban-life.com/store/';
 const listing = id => 'https://ban-life.com/store/view?id=' + id + '&type=s';
 const entry = (id, ...files) => ({credit:'반려생활', link:listing(id), urls:files.map(f => base + f)});
-// Freely licensed photos of parks and landmarks from Wikimedia Commons.
+// Freely licensed photos of parks and landmarks from Wikimedia Commons, as 'hash path/file name'.
 const commons = (credit, ...files) => ({credit,
-  link:'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(files[0]),
-  urls:files.map(f => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=960')});
+  link:'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(files[0].split('/')[2]),
+  urls:files.map(f => {
+    const [x, xy, name] = f.split('/'), file = encodeURIComponent(name);
+    return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + x + '/' + xy + '/' + file + '/960px-' + file;
+  })});
 
 export const photos = {
   // 고매커피
@@ -186,30 +189,33 @@ export const photos = {
     '2024/08/26924449615250-a52c-4c05-89e0-d8559dc35d95.jpg'),
   // 광교호수공원
   'gwanggyo-lake': commons('Moonhayun · CC BY-SA 4.0',
-    '광교호수공원.jpg'),
-  // 수원화성
+    'b/b0/광교호수공원.jpg'),
+  // 수원화성 성곽길
   'hwaseong-fortress': commons('Bernard Gagnon · CC0',
-    'Hwaseong Fortress 02.jpg'),
-  // 방화수류정
-  'banghwasuryujeong': commons('Jpbarrass · Public domain',
-    'Banghwasuryujeong - Hwaseong Fortress - Daytime - 2008-10-17.JPG',
-    'Banghwasuryujeong - Hwaseong Fortress - Nighttime - 2008-10-23.JPG'),
-  // 독산성
+    'b/bc/Changnyongmun_(East_Gate)_01.jpg',
+    '5/54/Changnyongmun_(East_Gate)_02.jpg',
+    '7/76/Hwaseong_Fortress_03.jpg',
+    'd/d2/Hwaseong_Fortress_05.jpg'),
+  // 방화수류정·용연
+  'banghwasuryujeong': commons('Jpbarrass · Bernard Gagnon · CC0/PD',
+    '7/7a/Banghwasuryujeong_-_Hwaseong_Fortress_-_Daytime_-_2008-10-17.JPG',
+    '3/35/Hwaseong_Fortress_02.jpg'),
+  // 독산성 세마대지
   'doksanseong': commons('Korearoadtour · CC BY-SA 4.0',
-    '독산성과-세마대지-1.jpg',
-    '독산성과-세마대지-2.jpg',
-    '독산성과-세마대지-3.jpg',
-    '독산성과-세마대지-4.jpg'),
+    'a/a4/독산성과-세마대지-1.jpg',
+    '0/08/독산성과-세마대지-2.jpg',
+    '0/0d/독산성과-세마대지-3.jpg',
+    'd/d3/독산성과-세마대지-4.jpg'),
   // 서호공원
   'seoho-park': commons('Yeoncong323 · CC BY-SA 4.0',
-    '서호공원.jpg'),
+    '0/0e/서호공원.jpg'),
   // 만석공원
   'manseok-park': commons('수원시 · CC BY-SA 4.0',
-    '만석거.jpg'),
+    '8/8d/만석거.jpg'),
   // 용주사
   'yongjusa': commons('한국불교문화사업단 · CC BY-SA 4.0',
-    '용주사4.jpg',
-    '용주사3.JPG',
-    '용주사2.JPG',
-    '용주사1.JPG')
+    'e/ee/용주사4.jpg',
+    'f/fc/용주사3.JPG',
+    'b/b2/용주사2.JPG',
+    'a/ae/용주사1.JPG')
 };

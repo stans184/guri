@@ -1,5 +1,5 @@
 import { places } from './places.js?v=5';
-import { photos } from './photos.js?v=5';
+import { photos } from './photos.js?v=6';
 import { landscape, panorama } from './scenes.js';
 import { bindMapLinks, cancelMapFallback } from './naver.js?v=5';
 
@@ -113,6 +113,7 @@ const badge = p => `<span class="badge ${p.access}">${icon('paw')}${label[p.acce
 const drawing = p => landscape(p.scene).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
 // Every place links to its own photos on Naver Map.
 const naverPhotos = p => p.query ? 'https://map.naver.com/p/search/' + encodeURIComponent(p.query) : 'https://m.place.naver.com/place/' + p.id + '/photo';
+const naverChip = p => `<a class="credit" target="_blank" rel="noopener noreferrer" href="${naverPhotos(p)}">${icon('camera')}네이버 사진 보기</a>`;
 const photo = (p, url, n, eager) => `<img class="photo" src="${url}" alt="${p.name} 사진${n ? ' ' + n : ''}" ${eager ? '' : 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer">`;
 function gallery(p) {
   const set = photos[p.id];
@@ -124,7 +125,8 @@ function gallery(p) {
 document.addEventListener('error', e => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement) || !img.classList.contains('photo')) return;
-  const strip = img.closest('.strip');
+  const strip = img.closest('.strip'), failed = img.closest('.card');
+  if (failed) img.parentElement.insertAdjacentHTML('beforeend', naverChip(byId.get(failed.dataset.id)));
   img.remove();
   if (strip && !strip.children.length) { strip.nextElementSibling?.remove(); strip.remove(); }
 }, true);
@@ -133,7 +135,7 @@ function card(p) {
   const name = p.name.replace(' 롯데프리미엄아울렛 의왕점',' 의왕점').replace(' 시흥거북섬웨이브파크점',' 거북섬점');
   return `<article class="card" data-id="${p.id}">
     <div class="art">${drawing(p)}${photos[p.id] ? photo(p, photos[p.id].urls[0]) : ''}${travel(p)}
-      ${photos[p.id] ? '' : `<a class="credit" target="_blank" rel="noopener noreferrer" href="${naverPhotos(p)}">${icon('camera')}네이버 사진 보기</a>`}</div>
+      ${photos[p.id] ? '' : naverChip(p)}</div>
     <div class="text">
       <div class="location">${city} · ${town}<span></span>${p.category}</div>
       <h3><button class="place" data-open="${p.id}" aria-haspopup="dialog">${name}${icon('right')}</button></h3>

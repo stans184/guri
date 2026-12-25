@@ -26,7 +26,7 @@
     p,h1,.words{word-break:keep-all}
     main{width:min(1000px,100% - 32px);margin:auto;padding:max(16px,env(safe-area-inset-top)) 0 max(32px,env(safe-area-inset-bottom))}
 
-    .hero{position:relative;overflow:hidden;border-radius:24px;background:#f6edd7;height:clamp(250px,68vw,340px)}
+    .hero{position:relative;overflow:hidden;border-radius:24px;background:#f6edd7;height:clamp(190px,min(68vw,38dvh),340px)}
     .hero>img{position:absolute;right:-3%;bottom:0;width:180%;height:auto;max-width:none}
     .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(#f6edd7 38%,transparent 56%)}
     .hero div{position:relative;z-index:1;padding:25px 24px}
@@ -51,7 +51,7 @@
 
     @media(hover:hover){li a:hover{transform:translateY(-3px);box-shadow:0 8px 24px #2c372117}}
     @media(max-width:350px){.pic{width:84px;height:84px}li a{gap:12px}strong{font-size:18px}small{font-size:14px}}
-    @media(min-width:760px){
+    @media(min-width:621px){
       main{padding-top:36px}
       .hero{height:300px;border-radius:28px}
       .hero>img{width:auto;height:100%;right:0}
@@ -65,6 +65,25 @@
       .play{right:14px;bottom:14px}
       .words{padding:18px 48px 22px 20px}
       .go{position:absolute;right:16px;bottom:26px;margin:0}
+    }
+    /* Fold cover screen: short and wide, so all three links stay in the first view. */
+    @media(max-width:620px) and (max-height:700px){
+      main{padding-top:12px}
+      .hero div{padding:18px 22px}
+      h1{font-size:clamp(36px,10vw,46px)}
+      .pic{width:84px;height:84px}
+      ul{gap:10px;margin-top:12px}
+    }
+    /* Unfolded screen: wide but short. */
+    @media(min-width:621px) and (max-height:760px){
+      main{padding:18px 0}
+      .hero{height:clamp(170px,36dvh,250px);border-radius:24px}
+      h1{font-size:52px}
+      ul{gap:14px;margin-top:14px}
+      .pic{height:clamp(120px,24dvh,170px)}
+      .youtube .guri{width:100px;height:100px}
+      .words{padding:14px 40px 16px 16px}
+      .go{bottom:20px;right:12px}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>

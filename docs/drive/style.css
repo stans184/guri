@@ -59,7 +59,7 @@ h1{font-size:clamp(36px,4.22vw,56px);font-weight:900;line-height:1.28;letter-spa
 #basis .info{width:16px;margin-left:1px;color:#60726a}
 .finder{margin:28px 0 14px}
 .browse,.listhead,.dialoghead,footer{justify-content:space-between}
-.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .zones button{justify-content:flex-start;gap:13px;text-align:left;padding:15px 20px;border-radius:18px;border:1.5px solid #dcded6;background:#fff;font-size:19px;font-weight:800;letter-spacing:-.05em;color:#395452;transition:background .15s}
 .zones span{flex:1;line-height:1.3}
 .zones small{display:block;font-size:13px;font-weight:500;color:#667671;letter-spacing:-.03em}
@@ -69,6 +69,18 @@ h1{font-size:clamp(36px,4.22vw,56px);font-weight:900;line-height:1.28;letter-spa
 .zones [aria-pressed=true] small{color:#c9d8d3}
 .zones [aria-pressed=true] .icon{color:#f2c077}
 .zones [aria-pressed=true] b{background:#ffffff26;color:#fff}
+#send{min-height:42px;padding:0 15px;margin:-6px 0 16px;gap:7px;border-radius:13px;background:#e5f0e9;color:var(--green);font-size:14px;font-weight:700}
+#send .icon{width:17px;height:17px}
+.visit{position:absolute;z-index:3;left:13px;top:13px;height:38px;padding:0 13px 0 9px;gap:5px;border-radius:30px;background:#fffef9f5;box-shadow:0 1px 4px #231c181c;color:#294342;font-size:13px;font-weight:700;white-space:nowrap}
+.visit:after{content:"";position:absolute;inset:-3px;border-radius:30px}
+.visit[aria-pressed=true]{background:var(--green);color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.quick .visit{position:relative;inset:auto;height:auto;min-height:46px;border-radius:13px;border:1px solid #d8ded7;box-shadow:none;font-size:15px;padding:0 10px}
+.quick .visit[aria-pressed=true]{border-color:var(--green)}
+#mergeList{margin:10px 0 0;padding-left:19px;font-size:15px;line-height:1.75;font-weight:600}
+#mergeNo{padding:0 18px}
+#toast.withUndo{pointer-events:auto;padding:6px 8px 6px 20px}
+#toast button{min-height:40px;margin-left:12px;padding:0 13px;border-radius:10px;color:#f2c077;font-weight:800}
 .note{font-size:14px;line-height:1.6;color:var(--muted);margin:12px 3px 18px}
 .note[hidden]+.browse{margin-top:16px}
 .browse{gap:15px}
@@ -159,7 +171,7 @@ dialog .art{flex:none}
 .advice p{margin:4px 0;font-size:14px}
 .advice a{display:inline-flex;align-items:center;font-size:14px;font-weight:650;gap:3px;min-height:32px}
 .advice a{font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.naverPhotos{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;min-height:46px;border-radius:13px;background:#ebf6ed;border:1px solid #c5e3cd;color:#126042;font-size:15px;font-weight:700}
+.naverPhotos{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:13px;background:#ebf6ed;border:1px solid #c5e3cd;color:#126042;font-size:15px;font-weight:700}
 .naverPhotos .external{width:15px}
 dl>div{display:grid;grid-template-columns:48px 1fr;font-size:14px;line-height:1.6;padding:5px 0;align-items:start}
 dt{color:var(--muted);font-weight:650}
@@ -259,10 +271,9 @@ small{font-size:13px;color:#667671}
   #basis .icon{width:14px}
   .finder{margin:16px 0 10px}
   .zones{gap:8px}
-  .zones button{padding:12px;gap:8px;font-size:17px;border-radius:16px}
-  .zones .icon{width:23px;height:23px}
-  .zones small{font-size:11.5px}
-  .zones b{font-size:13px;padding:2px 7px}
+  .zones button{flex-direction:column;align-items:center;padding:12px 4px 10px;gap:5px;font-size:clamp(15px,4.3vw,17px);text-align:center;border-radius:16px}
+  .zones .icon,.zones small{display:none}
+  .zones b{font-size:13px;padding:1px 10px}
   .note{font-size:13px;margin:10px 2px 14px}
   .tabs{font-size:clamp(12px,3.45vw,14px);gap:6px;justify-content:space-between}
   .tabs button{padding:0 8px;gap:4px;flex:auto;min-width:0}
@@ -302,6 +313,33 @@ small{font-size:13px;color:#667671}
   #basis{font-size:11.5px}
   .panorama svg{width:185%;right:-6%}
   .filterBody button{font-size:13px;padding:0 9px}
+}
+/* Unfolded foldables and tablets: the place sheet opens as two panes, photos beside details. */
+@media(min-width:700px){
+  #sheet{width:min(960px,94vw);height:min(92dvh,640px);max-height:none;overflow:hidden}
+  #sheet[open]{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr)}
+  #sheet .art{grid-row:1/3;height:100%;aspect-ratio:auto}
+  #sheet .detail{overflow-y:auto;overscroll-behavior:contain;padding-bottom:14px}
+  #sheet .detail .location,#sheet .detail h2{padding-right:46px}
+  #sheet .actions{margin-top:0;position:static}
+}
+@media(min-width:621px) and (max-width:1020px){
+  .zones button{padding:12px 14px;gap:10px;font-size:17px}
+  .zones small{font-size:12px}
+}
+/* The unfolded screen is wide but short, so the list should start within the first view. */
+@media(min-width:621px) and (max-height:760px){
+  .top{height:58px}
+  html{scroll-padding-top:62px}
+  .hero{height:140px;min-height:0;border-radius:20px}
+  .heroText{margin-top:0;align-self:center;padding-bottom:0}
+  .heroText h1{font-size:33px;margin:3px 0 0}
+  #basis{min-height:28px;font-size:13px}
+  .finder{margin:14px 0 10px}
+  .zones button{padding-block:9px;border-radius:15px}
+  .zones .icon{width:23px;height:23px}
+  .note{font-size:13px;margin:9px 3px 11px}
+  .listhead{margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 

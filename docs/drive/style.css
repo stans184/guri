@@ -296,7 +296,7 @@ small{font-size:13px;color:#667671}
 }
 @media(max-width:365px){
   #sheet .actions a .icon{display:none}
-  .old{display:none}
+  .old{font-size:11px}
   .tabs button .icon{display:none}
   .heroText{margin-left:4.3%}
   #basis{font-size:11.5px}

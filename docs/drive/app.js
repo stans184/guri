@@ -1,4 +1,5 @@
 import { places } from './places.js';
+import { photos } from './photos.js';
 import { landscape, panorama } from './scenes.js';
 import { bindMapLinks, cancelMapFallback } from './naver.js';
 
@@ -88,11 +89,28 @@ function selection(f=filters) {
 const favButton = p => `<button class="like" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${p.name} 찜하기">${icon('heart')}</button>`;
 const travel = p => `<span class="duration">${icon('car')} ${p.minutes}분</span>`;
 const badge = p => `<span class="badge ${p.access}">${icon('paw')}${label[p.access]}</span>`;
+// The illustration stays underneath, so a missing or broken photo falls back to it.
+const drawing = p => landscape(p.scene).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+const photo = (p, url, n, eager) => `<img class="photo" src="${url}" alt="${p.name} 사진${n ? ' ' + n : ''}" ${eager ? '' : 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer">`;
+function gallery(p) {
+  const set = photos[p.id];
+  if (!set) return '';
+  return `<div class="strip" tabindex="0" role="group" aria-label="${p.name} 사진 ${set.urls.length}장">${set.urls.map((url,i)=>photo(p,url,i+1,i===0)).join('')}</div>
+    <a class="credit" target="_blank" rel="noopener noreferrer" href="${set.link}">사진 ${set.credit}</a>`;
+}
+// 'error' does not bubble, so listen while it is captured.
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.classList.contains('photo')) return;
+  const strip = img.closest('.strip');
+  img.remove();
+  if (strip && !strip.children.length) { strip.nextElementSibling?.remove(); strip.remove(); }
+}, true);
 function card(p) {
   const [city, town] = p.area.split(' ');
   const name = p.name.replace(' 롯데프리미엄아울렛 의왕점',' 의왕점').replace(' 시흥거북섬웨이브파크점',' 거북섬점');
   return `<article class="card" data-id="${p.id}">
-    <div class="art">${landscape(p.scene)}${travel(p)}</div>
+    <div class="art">${drawing(p)}${photos[p.id] ? photo(p, photos[p.id].urls[0]) : ''}${travel(p)}</div>
     <div class="text">
       <div class="location">${city} · ${town}<span></span>${p.category}</div>
       <h3><button class="place" data-open="${p.id}" aria-haspopup="dialog">${name}${icon('right')}</button></h3>
@@ -177,7 +195,7 @@ function showDetail(p){
   document.body.append($('#toast'));
   const map='https://m.place.naver.com/place/'+p.id;
   sheet.innerHTML=`
-    <div class="art">${landscape(p.scene)}${travel(p)}
+    <div class="art">${drawing(p)}${gallery(p)}${travel(p)}
       <button data-dismiss class="round" aria-label="장소 닫기" autofocus>${icon('close')}</button>
     </div>
     <div class="detail">

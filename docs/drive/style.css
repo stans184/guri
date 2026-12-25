@@ -89,10 +89,17 @@ label.sort{position:relative;font-size:14px;font-weight:600;color:var(--muted)}
 .sort select{padding:7px 18px 7px 21px;appearance:none;-webkit-appearance:none;text-align:right;direction:rtl}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 21px}
 .card{position:relative;border:1px solid var(--edge);background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 7px #3f351405;transition:box-shadow .18s,transform .18s}
-.art{position:relative;width:100%;aspect-ratio:400/170;overflow:hidden;background:#f7f0db}
+.art{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:#f7f0db}
 .art>svg{width:100%;height:100%;display:block}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.strip{position:absolute;inset:0;z-index:1;background:#fffefa;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip .photo{position:static;flex:0 0 92%;width:92%;scroll-snap-align:start}
+.strip .photo:only-child{flex-basis:100%;width:100%}
+.strip:focus-visible{outline:3px solid #e28532;outline-offset:-3px}
+.credit{position:absolute;right:12px;bottom:12px;z-index:2;font-size:12px;font-weight:600;color:#fff;background:#142f31b8;border-radius:20px;padding:6px 10px}
 .duration,.round,.like{position:absolute;display:flex;align-items:center;justify-content:center;background:#fffef9f5;border-radius:30px;box-shadow:0 1px 4px #231c181c}
-.duration{bottom:13px;left:15px;font-size:14px;gap:6px;font-weight:800;padding:6px 11px;letter-spacing:-.02em;z-index:1}
+.duration{bottom:13px;left:15px;font-size:14px;gap:6px;font-weight:800;padding:6px 11px;letter-spacing:-.02em;z-index:2;pointer-events:none}
 .duration .icon{width:17px;height:17px}
 .like,.round{z-index:3;width:38px;height:38px;right:13px;top:13px;color:#294342}
 .like:after,.round:after{content:"";position:absolute;inset:-3px;border-radius:50%}
@@ -249,8 +256,6 @@ small{font-size:13px;color:#667671}
   .place{font-size:21px}
   .text p{font-size:15px;margin-bottom:15px}
   .pet{font-size:13px;gap:9px;padding-top:13px}
-  .art{aspect-ratio:2.55}
-  .art>svg{height:auto;position:absolute;top:50%;transform:translateY(-50%)}
   .like,.round{width:40px;height:40px}
   .duration{font-size:13px;bottom:12px;left:14px}
   footer{align-items:flex-start;gap:10px;margin-top:25px;font-size:12px}

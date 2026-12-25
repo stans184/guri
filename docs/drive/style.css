@@ -150,6 +150,8 @@ small{font-size:13px;color:#667671}
 .actions{gap:9px;padding:14px 22px max(17px,env(safe-area-inset-bottom));position:sticky;bottom:0;background:#fffefa;border-top:1px solid var(--edge);margin-top:10px;z-index:4}
 .actions button,.actions a{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;height:49px;min-width:49px;border:1px solid #d8ded7;box-shadow:none;font-weight:700}
 .actions .primary{background:var(--ink);color:white;flex:1;border:none}
+#sheet .actions a{font-size:15px;white-space:nowrap;gap:5px}
+.actions [data-naver=map]{flex:1.2;background:#ebf6ed;border-color:#c5e3cd;color:#126042}
 #clear{padding:0 15px}
 .filterBody,.infoBody{padding-top:5px;padding-bottom:12px}
 .filterBody fieldset+fieldset,.infoBody h3:not(:first-child){margin-top:18px}
@@ -258,12 +260,17 @@ small{font-size:13px;color:#667671}
   .filterBody{padding-bottom:6px}
 }
 @media(max-width:390px){
+  #sheet .actions{padding-inline:12px;gap:6px}
+  #sheet .actions button{min-width:44px;width:44px}
+  #sheet .actions a{font-size:14px;gap:3px}
+  #sheet .actions a .icon{width:16px}
   .tabs button{padding:0 6px}
   .top{gap:10px}
   .tabs{gap:5px}
   .pet{font-size:12px;gap:7px}
 }
 @media(max-width:365px){
+  #sheet .actions a .icon{display:none}
   .old{display:none}
   .tabs button .icon{display:none}
   .heroText{margin-left:4.3%}

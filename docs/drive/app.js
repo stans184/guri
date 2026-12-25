@@ -1,5 +1,6 @@
 import { places } from './places.js';
 import { landscape, panorama } from './scenes.js';
+import { bindMapLinks, cancelMapFallback } from './naver.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -171,11 +172,6 @@ $('#apply').onclick=()=>{filters=draft;filterPanel.close();render();};
 $('#clear').onclick=()=>{draft={...defaults};drawFilter();};
 $('#basis').onclick=()=>$('#info').showModal();
 
-const start = '3zigXI,2AAGBn,'+encodeURIComponent('정자3동 행정복지센터')+',11812029,PLACE_POI';
-function directions(p){
-  const end = [p.route, encodeURIComponent(p.name),p.id,'PLACE_POI'].join(',');
-  return 'https://map.naver.com/p/directions/'+start+'/'+end+'/-/car';
-}
 function showDetail(p){
   if (sheet.open) sheet.close();
   document.body.append($('#toast'));
@@ -198,12 +194,14 @@ function showDetail(p){
         ${p.phone?'<div><dt>전화</dt><dd><a href="tel:'+p.phone+'">'+p.phone+'</a></dd></div>':''}
         <div><dt>출발</dt><dd>수원 정자3동 행정복지센터<br><small>2026. 12. 26. (토) 10:30 기준 약 ${p.minutes}분</small></dd></div>
       </dl>
-      <a class="more" target="_blank" rel="noopener noreferrer" href="${map}">네이버 지도에서 사진·최신 정보 보기 ${icon('external')}</a>
+      <a class="more" target="_blank" rel="noopener noreferrer" href="${map}">사진·최신 정보 웹에서 보기 ${icon('external')}</a>
     </div>
     <div class="actions">${favButton(p)}
       <button id="one" aria-label="이 장소 공유">${icon('share')}</button>
-      <a class="primary" href="${directions(p)}" target="_blank" rel="noopener noreferrer">${icon('route')} 자동차 길찾기</a>
+      <a data-naver="map" aria-label="네이버 지도에서 ${p.name} 열기">${icon('pin')} 네이버 지도</a>
+      <a data-naver="car" class="primary" aria-label="네이버 지도 자동차 길찾기">${icon('route')} 길찾기</a>
     </div>`;
+  bindMapLinks(sheet, p, baseURL().href);
   $('[data-address]').onclick=()=>copy('경기 '+p.address,'주소를 복사했어요.');
   $('#one').onclick=()=>share(p);
   sheet.showModal();
@@ -241,7 +239,12 @@ document.addEventListener('click',e=>{
   }
 });
 sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss(sheet);});
-sheet.addEventListener('close',()=>{if(!sheet.open)document.body.append($('#toast'));});
+sheet.addEventListener('close',()=>{
+  if(!sheet.open) {
+    cancelMapFallback();
+    document.body.append($('#toast'));
+  }
+});
 async function copy(value,success) {
   try{
     await navigator.clipboard.writeText(value);

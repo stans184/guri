@@ -99,6 +99,7 @@ export const places = [
     "address": "성남시 분당구 불곡로 4 리더스프라자 5층",
     "minutes": 30,
     "query": "정자동 카페써밋",
+    "coords": [37.3672, 127.1165],
     "category": "전망 카페",
     "scene": "coffee",
     "tags": [
@@ -313,6 +314,7 @@ export const places = [
     "address": "성남시 수정구 위례광장로 12 6B-116호",
     "minutes": 45,
     "query": "위례 해피버트데이",
+    "coords": [37.4716, 127.1432],
     "category": "반려견 동반 식당",
     "scene": "pasta",
     "tags": [
@@ -532,6 +534,7 @@ export const places = [
     "address": "수원시 팔달구 남수동 창룡문",
     "minutes": 15,
     "query": "수원화성 창룡문",
+    "coords": [37.2877, 127.0249],
     "category": "성곽 산책",
     "scene": "palace",
     "tags": [
@@ -575,6 +578,7 @@ export const places = [
     "address": "수원시 팔달구 정조로900번길 13 1층",
     "minutes": 15,
     "query": "행궁동 버트",
+    "coords": [37.2866, 127.0169],
     "category": "구움과자·디저트",
     "scene": "tart",
     "tags": [
@@ -596,6 +600,7 @@ export const places = [
     "address": "수원시 영통구 하동 광교호수공원",
     "minutes": 25,
     "query": "광교호수공원",
+    "coords": [37.2825, 127.0672],
     "category": "호수 산책",
     "scene": "lake",
     "tags": [
@@ -641,6 +646,7 @@ export const places = [
     "address": "수원시 팔달구 매향동 방화수류정",
     "minutes": 15,
     "query": "방화수류정",
+    "coords": [37.2886, 127.0185],
     "category": "연못 산책",
     "scene": "stream",
     "tags": [
@@ -706,6 +712,7 @@ export const places = [
     "address": "오산시 지곶동 독산성",
     "minutes": 35,
     "query": "독산성 세마대지",
+    "coords": [37.1899, 127.0196],
     "category": "산성 산책",
     "scene": "valley",
     "tags": [
@@ -728,6 +735,7 @@ export const places = [
     "address": "수원시 팔달구 화서동 서호공원",
     "minutes": 15,
     "query": "수원 서호공원",
+    "coords": [37.2775, 126.9885],
     "category": "호수 산책",
     "scene": "reservoir",
     "tags": [
@@ -771,6 +779,7 @@ export const places = [
     "address": "화성시 송산동 187-2",
     "minutes": 25,
     "query": "화성 용주사",
+    "coords": [37.2116, 127.0044],
     "category": "사찰 산책",
     "scene": "hanok",
     "tags": [
@@ -793,6 +802,7 @@ export const places = [
     "address": "수원시 장안구 송죽동 만석공원",
     "minutes": 15,
     "query": "수원 만석공원",
+    "coords": [37.3005, 126.9999],
     "category": "저수지 산책",
     "scene": "arboretum",
     "tags": [

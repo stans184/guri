@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbfaf6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="삼구리네">
   <meta name="description" content="수원 정자3동에서 한 시간 안에 갈 수 있는 반려견 동반 나들이. 실내 동반 20곳과 야외 한정 20곳을 나눠 담았어요.">
   <meta property="og:title" content="구리랑 주말 드라이브">
   <meta property="og:description" content="실내 동반 20곳, 야외 한정 20곳. 이번 주말엔 어디 갈까?">
@@ -14,17 +16,22 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="호숫가로 드라이브를 떠나는 구리">
   <title>구리랑 주말 드라이브 · 수원 출발 40곳</title>
+  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="./guri.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=8">
-  <script type="module" src="./app.js?v=8"></script>
+  <link rel="apple-touch-icon" href="../home/apple-touch-icon.png">
+  <link rel="stylesheet" href="../shared/couple-ui.css?v=1">
+  <link rel="stylesheet" href="./style.css?v=9">
+  <script type="module" src="./app.js?v=9"></script>
 </head>
 <body>
   <header class="wrap top">
     <a class="brand" href="./"><img src="./guri.svg" alt="" width="39" height="39">구리랑</a>
     <a class="old" href="../">← 삼구리네</a>
     <div class="tools">
-      <button id="saved" aria-pressed="false"><i data-icon="heart"></i>찜한 곳 <b id="favCount">0</b></button>
-      <button class="share" id="share"><i data-icon="share"></i>공유</button>
+      <button id="coupleSync" class="guri-chip" type="button" aria-label="부부 동기화 및 프로필"></button>
+      <button id="coupleInbox" class="guri-chip inbox-chip" type="button" aria-label="가고 싶은 곳 후보함"></button>
+      <button id="saved" aria-pressed="false"><i data-icon="heart"></i><span class="saved-txt">찜한 곳</span> <b id="favCount">0</b></button>
+      <button class="share" id="share"><i data-icon="share"></i><span class="share-txt">공유</span></button>
     </div>
   </header>
   <main class="wrap">
@@ -36,14 +43,21 @@
         <button id="basis"><i data-icon="pin"></i> 정자3동 행정복지센터 출발<span>·</span>편도 1시간 이내 <i data-icon="info"></i></button>
       </div>
     </section>
+
+    <section class="weather" id="weatherBar" hidden aria-label="이번 주말 수원 날씨"></section>
+
     <section class="finder" aria-label="장소 찾기">
       <div class="zones" role="group" aria-label="실내, 야외, 다녀온 곳 나눠 보기">
-        <button data-zone="in" aria-pressed="true"><i data-icon="home"></i><span>실내 동반<small>겨울 추천</small></span><b data-count="in">20</b></button>
+        <button data-zone="in" aria-pressed="true"><i data-icon="home"></i><span>실내 동반<small>겨울·비 추천</small></span><b data-count="in">20</b></button>
         <button data-zone="out" aria-pressed="false"><i data-icon="tree"></i><span>야외 한정<small>테라스·산책</small></span><b data-count="out">20</b></button>
-        <button data-zone="visited" aria-pressed="false"><i data-icon="done"></i><span>다녀온 곳<small>방문 체크</small></span><b data-count="visited">0</b></button>
+        <button data-zone="visited" aria-pressed="false"><i data-icon="done"></i><span>다녀온 곳<small>후기·스탬프</small></span><b data-count="visited">0</b></button>
       </div>
       <p class="note" id="note"></p>
-      <button id="send" hidden><i data-icon="share"></i>다른 폰에 보내서 합치기</button>
+      <div class="savedTabs" id="savedTabs" hidden role="group" aria-label="찜한 곳 분류"></div>
+      <div class="quickbar" id="quickbar">
+        <button id="send" hidden><i data-icon="share"></i>다른 폰에 보내서 합치기</button>
+        <button id="roulette" type="button"><i data-icon="dice"></i>오늘 어디 갈까? 뽑기</button>
+      </div>
       <div class="browse">
         <div class="tabs" id="modes" role="group" aria-label="둘러보기"></div>
         <div class="searchbox">
@@ -54,11 +68,29 @@
       <div class="active" id="active"></div>
       <div class="listhead">
         <h2 aria-live="polite" aria-atomic="true" id="count">드라이브 장소</h2>
-        <label class="sort"><i data-icon="sort"></i><select aria-label="정렬" id="order">
-          <option value="pick">추천순</option><option value="time">가까운순</option><option value="name">가나다순</option>
-        </select><i data-icon="down"></i></label>
+        <div class="listtools">
+          <div class="viewSwitch" role="group" aria-label="보기 방식">
+            <button type="button" data-view="list" aria-pressed="true"><i data-icon="list"></i>목록</button>
+            <button type="button" data-view="map" aria-pressed="false"><i data-icon="map"></i>지도</button>
+          </div>
+          <label class="sort"><i data-icon="sort"></i><select aria-label="정렬" id="order">
+            <option value="pick">추천순</option><option value="time">가까운순</option><option value="name">가나다순</option>
+          </select><i data-icon="down"></i></label>
+        </div>
       </div>
     </section>
+
+    <section class="mapWrap" id="mapWrap" hidden aria-label="드라이브 지도">
+      <div id="driveMap" class="mapCanvas"></div>
+      <div class="mapLegend">
+        <span><i class="pinDot origin"></i>정자3동 출발</span>
+        <span><i class="pinDot in"></i>실내 동반</span>
+        <span><i class="pinDot out"></i>야외 한정</span>
+        <span><i class="pinDot match"></i>둘 다 찜 ❤️×2</span>
+        <span><i class="pinDot done"></i>다녀온 곳</span>
+      </div>
+    </section>
+
     <section class="cards" aria-label="추천 장소 목록" id="cards"></section>
     <section id="empty" hidden>
       <i data-icon="heart"></i><h2></h2><p></p><button id="reset">전체 장소 보기</button>
@@ -78,14 +110,23 @@
     <div id="filterBody" class="filterBody"></div>
     <div class="actions"><button id="clear">초기화</button><button class="primary" id="apply">적용</button></div>
   </dialog>
+  <dialog id="rouletteDialog" aria-labelledby="rouletteTitle">
+    <div class="dialoghead"><h2 id="rouletteTitle">오늘 어디 갈까? 🎲</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+    <div id="rouletteBody" class="rouletteBody"></div>
+    <div class="actions"><button id="reroll" class="primary">다시 3곳 뽑기</button></div>
+  </dialog>
+  <dialog id="reviewDialog" class="simple" aria-labelledby="reviewTitle">
+    <div class="dialoghead"><h2 id="reviewTitle">구리랑 다녀온 후기</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+    <form id="reviewForm" class="reviewBody"></form>
+  </dialog>
   <dialog id="info" aria-labelledby="infoTitle" class="simple">
     <div class="dialoghead"><h2 id="infoTitle">드라이브 기준</h2><button data-dismiss aria-label="안내 닫기"><i data-icon="close"></i></button></div>
     <div class="infoBody">
       <h3>출발지</h3><p>수원시 장안구 대평로 85<br>정자3동 행정복지센터</p>
       <h3>차로 1시간 이내</h3><p>네이버 지도에서 2026년 12월 26일(토) 오전 10시 30분에 출발한다고 설정했어요. 편도 예상 시간이라 교통이나 날씨에 따라 달라지고 주차 시간은 빠져 있어요. ‘약’이 붙은 곳은 도로 경로로 계산해서 5분 단위로 적었어요.</p>
       <h3>구리가 앉을 자리</h3><p>‘실내 동반’은 본관이나 별채 등 실내에 함께 들어갈 수 있다고 안내된 곳이에요. 실내 자리가 확실하지 않으면 ‘전화 확인’을 붙였어요. ‘야외 한정’은 테라스, 정원, 온실, 산책로만 가능한 곳이에요. 2026년 12월 25일에 확인한 매장 안내와 방문 후기를 바탕으로 정리했어요. 규정이나 영업시간은 바뀔 수 있어요.</p>
-      <h3>둘이 고르는 방법</h3><p>하트로 찜하면 이 브라우저에 저장돼요. ‘찜한 곳’을 열고 공유하면 선택한 목록을 링크로 보낼 수 있어요. 상대방의 찜 목록은 그대로예요.</p>
-      <h3>다녀온 곳</h3><p>‘방문 체크’를 누르면 실내·야외 목록에서 빠지고 ‘다녀온 곳’으로 옮겨져요. 체크는 지금 쓰는 브라우저에 저장돼요. 두 사람 목록을 맞추려면 ‘다른 폰에 보내서 합치기’로 링크를 보내 주세요.</p>
+      <h3>둘이 같이 고르고 맞추는 방법</h3><p>상단에서 남편/아내 프로필을 골라 찜하면, 두 사람 모두 찜한 곳에 <b>둘 다 찜 ❤️×2</b> 배지가 떠요. ‘부부 동기화’에서 링크 한 번으로 합치거나 Supabase 실시간 동기화를 연결할 수 있어요.</p>
+      <h3>다녀온 곳과 구리 후기</h3><p>‘방문 체크’를 누르면 실내·야외 목록에서 빠지고 ‘다녀온 곳’으로 옮겨져요. 또 갈지 여부와 짧은 메모, 구리 유튜브 영상 링크도 함께 기록해 둘 수 있어요.</p>
     </div>
   </dialog>
   <dialog id="copy" class="simple" aria-labelledby="copyTitle">

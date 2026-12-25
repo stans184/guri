@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6edd7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="삼구리네">
   <title>삼구리네</title>
   <meta name="description" content="구리랑 놀고, 달리고, 여행해요. 구리 유튜브, 드라이브 코스, 여행 일정 추천.">
   <meta property="og:title" content="삼구리네">
@@ -15,16 +17,22 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="드라이브를 떠나는 푸들 믹스 구리">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./drive/guri.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./home/apple-touch-icon.png">
+  <link rel="stylesheet" href="./shared/couple-ui.css?v=1">
   <style>
     *{box-sizing:border-box}
-    :root{--ink:#163c3e;--muted:#566967;--edge:#e4e5de;--paper:#fbfaf6;
+    :root{--ink:#163c3e;--green:#176953;--muted:#566967;--edge:#e4e5de;--paper:#fbfaf6;--heart:#df5038;
       font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif;
       color:var(--ink);background:var(--paper);letter-spacing:-.035em;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
-    body,h1,p,ul{margin:0;padding:0}
+    body,h1,h2,p,ul{margin:0;padding:0}
     a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
-    p,h1,.words{word-break:keep-all}
-    main{width:min(1000px,100% - 32px);margin:auto;padding:max(16px,env(safe-area-inset-top)) 0 max(32px,env(safe-area-inset-bottom))}
+    p,h1,h2,.words{word-break:keep-all}
+    main{width:min(1000px,100% - 32px);margin:auto;padding:max(10px,env(safe-area-inset-top)) 0 max(36px,env(safe-area-inset-bottom))}
+
+    .utility{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+    .utility-tag{font-size:13px;font-weight:700;color:#5a6e6b}
 
     .hero{position:relative;overflow:hidden;border-radius:24px;background:#f6edd7;height:clamp(190px,min(68vw,38dvh),340px)}
     .hero>img{position:absolute;right:-3%;bottom:0;width:180%;height:auto;max-width:none}
@@ -33,10 +41,10 @@
     h1{font-size:clamp(42px,12.4vw,68px);font-weight:900;line-height:1.15;letter-spacing:-.075em}
     .hero p{font-size:clamp(16px,4.4vw,20px);font-weight:600;line-height:1.5;margin-top:7px;color:#315553}
 
-    ul{list-style:none;display:grid;gap:12px;margin-top:16px}
-    li a{display:flex;align-items:center;gap:16px;padding:12px;background:#fff;border:1px solid var(--edge);border-radius:20px;box-shadow:0 3px 7px #3f351405;transition:transform .18s,box-shadow .18s}
-    li a:active{transform:scale(.985)}
-    li a:focus-visible{outline:3px solid #e28532;outline-offset:3px}
+    nav ul{list-style:none;display:grid;gap:12px;margin-top:16px}
+    nav li a{display:flex;align-items:center;gap:16px;padding:12px;background:#fff;border:1px solid var(--edge);border-radius:20px;box-shadow:0 3px 7px #3f351405;transition:transform .18s,box-shadow .18s}
+    nav li a:active{transform:scale(.985)}
+    nav li a:focus-visible{outline:3px solid #e28532;outline-offset:3px}
     .pic{position:relative;flex:none;width:104px;height:104px;border-radius:14px;overflow:hidden;background:#f6edd7}
     .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .youtube .guri{inset:14%;width:72%;height:72%}
@@ -45,47 +53,98 @@
     .play{position:absolute;right:8px;bottom:8px;width:34px;height:25px;border-radius:8px;background:#e62117}
     .play:after{content:"";position:absolute;left:13px;top:7px;border:solid transparent;border-width:5.5px 0 5.5px 9px;border-left-color:#fff}
     .words{flex:1;min-width:0}
-    strong{display:block;font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.055em}
-    small{display:block;font-size:15px;line-height:1.5;margin-top:4px;color:var(--muted)}
+    nav strong{display:block;font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.055em}
+    nav small{display:block;font-size:15px;line-height:1.5;margin-top:4px;color:var(--muted)}
     .go{flex:none;width:20px;height:20px;margin-right:4px;color:#80908b}
 
-    @media(hover:hover){li a:hover{transform:translateY(-3px);box-shadow:0 8px 24px #2c372117}}
-    @media(max-width:350px){.pic{width:84px;height:84px}li a{gap:12px}strong{font-size:18px}small{font-size:14px}}
+    /* Couple Dashboard & Stamp Map */
+    .dash{display:grid;gap:16px;margin-top:22px}
+    .panel{background:#fff;border:1px solid var(--edge);border-radius:22px;padding:18px 20px;box-shadow:0 3px 7px #3f351405;display:grid;gap:14px;align-content:start}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .panel-head h2{font-size:18.5px;font-weight:850;letter-spacing:-.05em}
+    .panel-head small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+    .seg{display:inline-flex;padding:3px;border-radius:12px;background:#f0f1eb;gap:2px}
+    .seg button{
+      border:0;background:none;min-height:32px;padding:0 11px;border-radius:9px;
+      font:inherit;font-size:12.5px;font-weight:750;color:#4a605e;cursor:pointer;
+    }
+    .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #163c3e18}
+
+    .stamp-stage{background:#fbfaf5;border:1px solid #ecece4;border-radius:16px;padding:10px;overflow:hidden}
+    .stamp-stage svg{width:100%;height:auto;display:block}
+    .stamp-stage .region{cursor:pointer;transition:opacity .15s,transform .15s}
+    .stamp-stage .region:hover{opacity:.88}
+    .stamp-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--muted)}
+    .stamp-legend span{display:inline-flex;align-items:center;gap:5px}
+    .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .stat-tile{
+      display:block;padding:13px 14px;border-radius:15px;border:1px solid #e7e8e0;background:#faf9f4;
+      transition:border-color .15s,transform .15s;text-align:left;cursor:pointer;width:100%;font:inherit;
+    }
+    .stat-tile:hover{border-color:var(--green);transform:translateY(-1px)}
+    .stat-tile b{display:block;font-size:21px;font-weight:900;color:var(--ink);letter-spacing:-.04em}
+    .stat-tile span{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+    .stat-tile.match{background:#fff3ee;border-color:#f5d0c3}
+    .stat-tile.match b{color:var(--heart)}
+
+    .inbox-preview{display:grid;gap:8px;padding-top:10px;border-top:1px solid #eeefe9}
+    .inbox-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .inbox-preview-head strong{font-size:15px;font-weight:800}
+    .mini-btn{
+      border:1px solid #d4dcd5;background:#fff;color:var(--ink);border-radius:10px;
+      min-height:32px;padding:0 11px;font:inherit;font-size:12.5px;font-weight:750;cursor:pointer;
+    }
+    .mini-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+    .inbox-mini-list{list-style:none;display:grid;gap:7px}
+    .inbox-mini-list li{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:9px 12px;border-radius:12px;background:#faf9f4;border:1px solid #eaebe3;font-size:13.5px;
+    }
+    .inbox-mini-list b{font-weight:750;color:var(--ink)}
+    .inbox-mini-list small{color:var(--muted);font-size:12px;display:block;margin-top:1px}
+    .inbox-mini-tag{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:#e7f4ed;color:#126046}
+    .inbox-mini-tag.trip{background:#fde9dc;color:#a33f16}
+
+    #toast{position:fixed;left:50%;bottom:32px;z-index:9;transform:translate(-50%,16px);padding:13px 20px;border-radius:14px;background:#163c3ef2;color:#fff;font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+    #toast.show{opacity:1;transform:translate(-50%,0)}
+
+    @media(hover:hover){nav li a:hover{transform:translateY(-3px);box-shadow:0 8px 24px #2c372117}}
+    @media(max-width:350px){.pic{width:84px;height:84px}nav li a{gap:12px}nav strong{font-size:18px}nav small{font-size:14px}}
     @media(min-width:621px){
-      main{padding-top:36px}
-      .hero{height:300px;border-radius:28px}
+      main{padding-top:22px}
+      .hero{height:280px;border-radius:28px}
       .hero>img{width:auto;height:100%;right:0}
       .hero:after{background:linear-gradient(90deg,#f6edd7 24%,transparent 56%)}
       .hero div{padding:0 0 0 46px;height:100%;display:flex;flex-direction:column;justify-content:center}
-      ul{grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
-      li a{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;height:100%;position:relative}
-      .pic{width:100%;height:190px;border-radius:0}
+      nav ul{grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+      nav li a{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;height:100%;position:relative}
+      .pic{width:100%;height:185px;border-radius:0}
       .youtube .guri{inset:auto;left:50%;top:50%;width:130px;height:130px;transform:translate(-50%,-50%)}
       .youtube .shot{object-position:50% 69%}
       .play{right:14px;bottom:14px}
       .words{padding:18px 48px 22px 20px}
       .go{position:absolute;right:16px;bottom:26px;margin:0}
+      .dash{grid-template-columns:1.15fr 1fr;gap:18px}
     }
-    /* Fold cover screen: short and wide, so all three links stay in the first view. */
     @media(max-width:620px) and (max-height:700px){
-      main{padding-top:12px}
+      main{padding-top:8px}
       .hero div{padding:18px 22px}
       h1{font-size:clamp(36px,10vw,46px)}
       .pic{width:84px;height:84px}
-      ul{gap:10px;margin-top:12px}
+      nav ul{gap:10px;margin-top:12px}
     }
-    /* Unfolded screen: wide but short. */
     @media(min-width:621px) and (max-height:760px){
-      main{padding:18px 0}
-      .hero{height:clamp(170px,36dvh,250px);border-radius:24px}
-      h1{font-size:52px}
-      ul{gap:14px;margin-top:14px}
-      .pic{height:clamp(120px,24dvh,170px)}
-      .youtube .guri{width:100px;height:100px}
+      main{padding:12px 0 24px}
+      .hero{height:clamp(165px,34dvh,240px);border-radius:24px}
+      h1{font-size:50px}
+      nav ul{gap:14px;margin-top:14px}
+      .pic{height:clamp(115px,22dvh,160px)}
+      .youtube .guri{width:98px;height:98px}
       .words{padding:14px 40px 16px 16px}
       .go{bottom:20px;right:12px}
     }
-    /* Fold turned upright: keep the car clear of the title. */
     @media(min-width:621px) and (max-width:899px){
       .hero{height:205px}
       .hero>img{width:900px;height:auto}
@@ -97,6 +156,14 @@
 </head>
 <body>
   <main>
+    <div class="utility">
+      <span class="utility-tag">수원 출발 · 부부 &amp; 구리 나들이 아카이브</span>
+      <div class="guri-pill-row">
+        <button id="coupleSync" class="guri-chip" type="button"></button>
+        <button id="coupleInbox" class="guri-chip inbox-chip" type="button"></button>
+      </div>
+    </div>
+
     <header class="hero">
       <img src="./home/drive.svg" alt="" width="1200" height="276">
       <div>
@@ -104,6 +171,7 @@
         <p>구리랑 놀고, 달리고, 여행해요</p>
       </div>
     </header>
+
     <nav aria-label="바로가기">
       <ul>
         <li class="youtube"><a href="https://www.youtube.com/@our_guri" target="_blank" rel="noopener">
@@ -123,6 +191,227 @@
         </a></li>
       </ul>
     </nav>
+
+    <section class="dash" aria-label="구리랑 발자국과 후보함">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>구리 도장 깨기 지도</h2>
+            <small id="mapSub">지역을 누르면 해당 목록으로 바로 열려요</small>
+          </div>
+          <div class="seg" role="group" aria-label="지도 범위">
+            <button type="button" data-maptab="drive" aria-pressed="true">경기 드라이브</button>
+            <button type="button" data-maptab="korea" aria-pressed="false">전국 여행</button>
+          </div>
+        </div>
+        <div class="stamp-stage" id="stampStage"></div>
+        <div class="stamp-legend" id="stampLegend"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>우리의 발자국</h2>
+            <small>남편·아내 찜 매칭과 가고 싶은 후보</small>
+          </div>
+          <button type="button" class="mini-btn" id="openSyncQuick">동기화</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="inbox-preview">
+          <div class="inbox-preview-head">
+            <strong>가고 싶은 곳 후보함</strong>
+            <button type="button" class="mini-btn primary" id="quickAddInbox">+ 후보 추가</button>
+          </div>
+          <ul class="inbox-mini-list" id="inboxPreview"></ul>
+        </div>
+      </article>
+    </section>
   </main>
+
+  <div role="status" id="toast"></div>
+
+  <script type="module">
+    import { places } from './drive/places.js?v=7';
+    import { TRIPS, TRIP_STATUS_META } from './trip/trips.js?v=1';
+    import {
+      PROFILES, subscribe, initSupabaseSync, registerPWA,
+      getMutualFavIds, getVisitedMap, isVisited, getInbox, getTripStatus, escapeHTML
+    } from './shared/sync.js';
+    import { bindSyncButton, bindInboxButton, openSyncModal, openInboxModal, checkIncomingCoupleSync } from './shared/couple-ui.js';
+
+    const $ = s => document.querySelector(s);
+    let mapTab = 'drive', toastTimer;
+
+    function hint(msg) {
+      clearTimeout(toastTimer);
+      $('#toast').textContent = msg;
+      $('#toast').classList.add('show');
+      toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2200);
+    }
+
+    // Geographic layout around Suwon for the 9 drive cities
+    const DRIVE_NODES = [
+      { city: '시흥', x: 76,  y: 78,  r: 36 },
+      { city: '안양', x: 184, y: 58,  r: 33 },
+      { city: '성남', x: 318, y: 66,  r: 35 },
+      { city: '안산', x: 96,  y: 162, r: 32 },
+      { city: '의왕', x: 214, y: 124, r: 35 },
+      { city: '수원', x: 210, y: 198, r: 41, home: true },
+      { city: '용인', x: 326, y: 176, r: 38 },
+      { city: '화성', x: 112, y: 244, r: 37 },
+      { city: '오산', x: 226, y: 274, r: 31 }
+    ];
+
+    function renderDriveStampMap() {
+      const counts = new Map();
+      for (const p of places) {
+        const city = p.area.split(' ')[0];
+        const cur = counts.get(city) || { total: 0, done: 0 };
+        cur.total++;
+        if (isVisited(p.id)) cur.done++;
+        counts.set(city, cur);
+      }
+
+      const nodesSvg = DRIVE_NODES.map(n => {
+        const c = counts.get(n.city) || { total: 0, done: 0 };
+        const full = c.total > 0 && c.done === c.total;
+        const some = c.done > 0 && !full;
+        const fill = full ? '#163c3e' : some ? '#d4ecdf' : '#f4f1e6';
+        const stroke = full ? '#163c3e' : some ? '#176953' : '#d2d4ca';
+        const textCol = full ? '#ffffff' : '#163c3e';
+        const subCol = full ? '#f6d38b' : some ? '#145a47' : '#697a76';
+        const dash = some || full ? '' : 'stroke-dasharray="4 3"';
+        return `<a href="./drive/?city=${encodeURIComponent(n.city)}" class="region" aria-label="${n.city} ${c.done}/${c.total} 방문">
+          <g transform="translate(${n.x} ${n.y})">
+            <circle r="${n.r}" fill="${fill}" stroke="${stroke}" stroke-width="${n.home ? 2.5 : 1.8}" ${dash}/>
+            <text y="-3" text-anchor="middle" font-size="${n.home ? 15 : 13.5}" font-weight="800" fill="${textCol}">${n.city}${full ? ' ★' : ''}</text>
+            <text y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="${subCol}">${c.done} / ${c.total}</text>
+          </g>
+        </a>`;
+      }).join('');
+
+      $('#stampStage').innerHTML = `<svg viewBox="0 0 400 320" role="img" aria-label="경기 남부 9개 지역 도장 지도">
+        <circle cx="210" cy="198" r="78" fill="none" stroke="#e4e6dc" stroke-width="1.3" stroke-dasharray="4 5"/>
+        <circle cx="210" cy="198" r="148" fill="none" stroke="#eaebe3" stroke-width="1.2" stroke-dasharray="4 6"/>
+        <text x="210" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#9aa8a3">30분권</text>
+        <text x="348" y="294" text-anchor="end" font-size="10" font-weight="700" fill="#9aa8a3">1시간권</text>
+        ${nodesSvg}
+      </svg>`;
+
+      $('#mapSub').textContent = `수원 주변 9개 지역 · 총 ${getVisitedMap().size}/${places.length}곳 정복 중`;
+      $('#stampLegend').innerHTML = `
+        <span><i class="sw" style="background:#f4f1e6;border:1px solid #d2d4ca"></i>미방문</span>
+        <span><i class="sw" style="background:#d4ecdf;border:1px solid #176953"></i>방문 중</span>
+        <span><i class="sw" style="background:#163c3e"></i>지역 정복 ★</span>`;
+    }
+
+    // Stylized Korea Travel Map regions
+    const KOREA_REGIONS = [
+      { key: 'gyeonggi', name: '수도권', sub: '수원 출발', path: 'M122 52 L192 44 L212 104 L172 132 L116 116 Z', lx: 162, ly: 88, fixedHref: './drive/' },
+      { key: 'gangwon',  name: '강원',   path: 'M192 44 L274 28 L314 114 L252 132 L212 104 Z', lx: 254, ly: 84 },
+      { key: 'chungcheong', name: '충청', path: 'M116 116 L172 132 L252 132 L238 186 L124 188 Z', lx: 180, ly: 158 },
+      { key: 'gyeongbuk', name: '경북', path: 'M252 132 L314 114 L322 204 L242 208 L238 186 Z', lx: 282, ly: 168 },
+      { key: 'jeolla', name: '전라', path: 'M124 188 L212 188 L206 268 L112 262 Z', lx: 162, ly: 228 },
+      { key: 'gyeongnam', name: '경남·남해', path: 'M212 188 L322 204 L298 266 L206 268 Z', lx: 262, ly: 235 },
+      { key: 'jeju', name: '제주', path: 'M144 288 Q174 276 204 288 Q196 308 166 308 Q140 306 144 288 Z', lx: 173, ly: 298 }
+    ];
+
+    function renderKoreaStampMap() {
+      const tripByRegion = new Map();
+      for (const t of TRIPS) {
+        const st = getTripStatus(t.id, t.defaultStatus);
+        tripByRegion.set(t.regionKey, { trip: t, status: st });
+      }
+
+      const shapes = KOREA_REGIONS.map(r => {
+        const entry = tripByRegion.get(r.key);
+        const st = r.key === 'gyeonggi' ? 'home' : entry?.status || 'none';
+        const fill = st === 'done' ? '#163c3e'
+          : st === 'planned' ? '#f6d58b'
+          : st === 'candidate' ? '#d4ecdf'
+          : st === 'home' ? '#e7f1ec'
+          : '#f4f1e6';
+        const stroke = st === 'done' ? '#163c3e' : st === 'planned' ? '#c98e27' : st === 'candidate' ? '#176953' : '#cfd3c8';
+        const textCol = st === 'done' ? '#ffffff' : '#163c3e';
+        const subText = r.sub || (entry ? TRIP_STATUS_META[st].short : '+ 후보');
+        const subCol = st === 'done' ? '#f6d38b' : st === 'planned' ? '#7b4e0b' : st === 'candidate' ? '#145a47' : '#7b8b87';
+        const href = r.fixedHref || (entry ? './trip/' + entry.trip.href.replace('./', '') : '');
+
+        if (href) {
+          return `<a href="${href}" class="region">
+            <path d="${r.path}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+            <text x="${r.lx}" y="${r.ly - 2}" text-anchor="middle" font-size="13" font-weight="800" fill="${textCol}">${r.name}</text>
+            <text x="${r.lx}" y="${r.ly + 13}" text-anchor="middle" font-size="10.5" font-weight="750" fill="${subCol}">${subText}</text>
+          </a>`;
+        }
+        return `<g class="region" data-suggest-region="${r.name}" role="button" tabindex="0">
+          <path d="${r.path}" fill="${fill}" stroke="${stroke}" stroke-width="1.7" stroke-dasharray="4 3" stroke-linejoin="round"/>
+          <text x="${r.lx}" y="${r.ly - 2}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${textCol}">${r.name}</text>
+          <text x="${r.lx}" y="${r.ly + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${subCol}">${subText}</text>
+        </g>`;
+      }).join('');
+
+      $('#stampStage').innerHTML = `<svg viewBox="0 0 400 320" role="img" aria-label="전국 여행 지도">${shapes}</svg>`;
+      $('#stampStage').querySelectorAll('[data-suggest-region]').forEach(el => {
+        const open = () => openInboxModal({ onToast: hint, defaultKind: 'trip' });
+        el.onclick = open;
+        el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+      });
+
+      const doneTrips = TRIPS.filter(t => getTripStatus(t.id, t.defaultStatus) === 'done').length;
+      $('#mapSub').textContent = `등록된 여행 ${TRIPS.length}곳 · 다녀온 여행 ${doneTrips}곳 (빈 지역을 눌러 후보 등록)`;
+      $('#stampLegend').innerHTML = `
+        <span><i class="sw" style="background:#f6d58b;border:1px solid #c98e27"></i>계획 중</span>
+        <span><i class="sw" style="background:#d4ecdf;border:1px solid #176953"></i>후보 일정</span>
+        <span><i class="sw" style="background:#163c3e"></i>다녀옴 ✅</span>`;
+    }
+
+    function renderDashboard() {
+      const visitedN = getVisitedMap().size;
+      const mutualN = getMutualFavIds().size;
+      const openInbox = getInbox(false);
+
+      $('#statsGrid').innerHTML = `
+        <a class="stat-tile" href="./drive/?tab=visited"><b>${visitedN} / ${places.length}</b><span>다녀온 드라이브</span></a>
+        <a class="stat-tile match" href="./drive/?saved=mutual"><b>${mutualN}곳</b><span>둘 다 찜 ❤️×2</span></a>
+        <a class="stat-tile" href="./trip/"><b>${TRIPS.length}곳</b><span>등록된 여행 일정</span></a>
+        <button type="button" class="stat-tile" id="statInboxBtn"><b>${openInbox.length}곳</b><span>가고 싶은 후보</span></button>`;
+
+      $('#statInboxBtn').onclick = () => openInboxModal({ onToast: hint, defaultKind: 'drive' });
+
+      if (openInbox.length) {
+        $('#inboxPreview').innerHTML = openInbox.slice(0, 3).map(it => `
+          <li>
+            <div>
+              <b>${escapeHTML(it.title)}</b>
+              <small>${escapeHTML([it.region, PROFILES[it.by]?.name + ' 추천', it.memo].filter(Boolean).join(' · '))}</small>
+            </div>
+            <span class="inbox-mini-tag ${it.kind === 'trip' ? 'trip' : ''}">${it.kind === 'trip' ? '여행지' : '드라이브'}</span>
+          </li>`).join('');
+      } else {
+        $('#inboxPreview').innerHTML = '<li><div><b>아직 담아둔 후보가 없어요</b><small>인스타·유튜브에서 본 곳을 가볍게 던져두세요!</small></div></li>';
+      }
+
+      document.querySelectorAll('[data-maptab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.maptab === mapTab)));
+      if (mapTab === 'drive') renderDriveStampMap();
+      else renderKoreaStampMap();
+    }
+
+    document.querySelectorAll('[data-maptab]').forEach(btn => {
+      btn.onclick = () => { mapTab = btn.dataset.maptab; renderDashboard(); };
+    });
+    $('#openSyncQuick').onclick = () => openSyncModal({ onToast: hint });
+    $('#quickAddInbox').onclick = () => openInboxModal({ onToast: hint, defaultKind: 'drive' });
+
+    bindSyncButton($('#coupleSync'), { onToast: hint });
+    bindInboxButton($('#coupleInbox'), { onToast: hint, defaultKind: 'drive' });
+    subscribe(renderDashboard);
+    initSupabaseSync();
+    checkIncomingCoupleSync({ onToast: hint, onMerged: renderDashboard });
+    registerPWA('./sw.js');
+    renderDashboard();
+  </script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+{
+  "name": "삼구리네 · 구리랑 드라이브 & 여행",
+  "short_name": "삼구리네",
+  "description": "구리랑 놀고, 달리고, 여행해요. 수원 출발 주말 드라이브 40곳과 가족 여행 일정.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#f6edd7",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./home/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./home/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./drive/guri.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

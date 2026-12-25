@@ -1,0 +1,98 @@
+/* 삼구리네 공통 부부 동기화 · 후보함 · 모달 스타일 */
+.guri-pill-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guri-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:38px;padding:0 13px;border-radius:12px;border:1px solid #d6ddd6;
+  background:#fff;color:#163c3e;font-size:13.5px;font-weight:700;cursor:pointer;
+  letter-spacing:-.03em;white-space:nowrap;transition:border-color .15s,background .15s;
+}
+.guri-chip:hover{border-color:#176953}
+.guri-chip .dot{width:8px;height:8px;border-radius:50%;background:#c2cbc4;flex:none}
+.guri-chip .dot.live{background:#1c9c6b;box-shadow:0 0 0 3px #1c9c6b26}
+.guri-chip .badge-n{background:#df5038;color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:1px 6px;line-height:1.4}
+.guri-chip.inbox-chip .badge-n{background:#176953}
+.guri-chip.who-wife{background:#fff6f2;border-color:#f0c6b5;color:#8c3318}
+.guri-chip.who-husband{background:#f2f8f5;border-color:#c6ddd1;color:#145643}
+
+dialog.guri-modal{
+  width:min(500px,94vw);border:none;border-radius:24px;max-height:min(90dvh,780px);
+  padding:0;background:#fffefa;color:#163c3e;box-shadow:0 24px 100px #112c2e38;
+  overscroll-behavior:contain;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif;
+  letter-spacing:-.035em;
+}
+dialog.guri-modal::backdrop{background:rgba(14,36,35,.48);backdrop-filter:blur(4px)}
+dialog.guri-modal *{box-sizing:border-box}
+dialog.guri-modal .gm-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid #eeefe9;position:sticky;top:0;background:#fffefa;z-index:2}
+dialog.guri-modal .gm-head h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.05em}
+dialog.guri-modal .gm-close{width:38px;height:38px;border-radius:50%;border:0;background:#f2f2ed;color:#163c3e;font-size:18px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+dialog.guri-modal .gm-body{padding:18px 22px 24px;display:grid;gap:16px}
+dialog.guri-modal .gm-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f2ec;padding:4px;border-radius:14px}
+dialog.guri-modal .gm-tabs button{min-height:38px;border:0;border-radius:10px;background:none;color:#526563;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+dialog.guri-modal .gm-tabs button[aria-selected=true]{background:#fff;color:#163c3e;box-shadow:0 1px 4px #163c3e14}
+dialog.guri-modal .gm-sec{display:grid;gap:10px}
+dialog.guri-modal .gm-label{font-size:13.5px;font-weight:750;color:#2c4b49}
+dialog.guri-modal .gm-muted{margin:0;font-size:13.5px;line-height:1.58;color:#586969;word-break:keep-all}
+dialog.guri-modal .gm-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog.guri-modal .gm-who button{
+  min-height:54px;border-radius:15px;border:1.5px solid #dcded6;background:#fff;
+  color:#3a5250;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+dialog.guri-modal .gm-who button[aria-pressed=true]{background:#163c3e;border-color:#163c3e;color:#fff}
+dialog.guri-modal .gm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+dialog.guri-modal .gm-stat{background:#f6f5ef;border:1px solid #e8e9e1;border-radius:13px;padding:10px 6px;text-align:center}
+dialog.guri-modal .gm-stat b{display:block;font-size:18px;font-weight:850;color:#163c3e}
+dialog.guri-modal .gm-stat span{font-size:11.5px;color:#586969;font-weight:600}
+dialog.guri-modal .gm-stat.match{background:#fff2ed;border-color:#f6cfc1}
+dialog.guri-modal .gm-stat.match b{color:#df5038}
+dialog.guri-modal .gm-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 16px;
+  border-radius:13px;border:1px solid #d6ddd6;background:#fff;color:#163c3e;
+  font:inherit;font-size:14.5px;font-weight:750;cursor:pointer;width:100%;
+}
+dialog.guri-modal .gm-btn.primary{background:#163c3e;border-color:#163c3e;color:#fff}
+dialog.guri-modal .gm-btn.green{background:#e5f0e9;border-color:#cde0d4;color:#145a47}
+dialog.guri-modal .gm-btn.danger{background:#fff5f3;border-color:#f3cdc4;color:#b83823}
+dialog.guri-modal .gm-row{display:flex;gap:8px}
+dialog.guri-modal .gm-row>*{flex:1}
+dialog.guri-modal input,dialog.guri-modal textarea,dialog.guri-modal select{
+  width:100%;border:1px solid #d5dbd4;border-radius:12px;padding:10px 12px;
+  background:#fff;color:#163c3e;font:inherit;font-size:14.5px;
+}
+dialog.guri-modal textarea{resize:vertical;min-height:66px;line-height:1.5}
+dialog.guri-modal .gm-status{padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.5;background:#f3f5f1;color:#395250}
+dialog.guri-modal .gm-status.ok{background:#eaf5ee;color:#145a47}
+dialog.guri-modal .gm-status.err{background:#fdf0ed;color:#a8331e}
+dialog.guri-modal details.gm-sql{background:#f6f5ef;border:1px solid #e5e6de;border-radius:14px;padding:11px 13px}
+dialog.guri-modal details.gm-sql summary{font-size:13.5px;font-weight:750;cursor:pointer;color:#163c3e}
+dialog.guri-modal details.gm-sql pre{margin:10px 0 8px;padding:10px;border-radius:10px;background:#163c3e;color:#eef4f1;font-size:11.5px;overflow-x:auto;line-height:1.5}
+
+/* Inbox list */
+.gm-inbox-form{display:grid;gap:9px;padding:14px;border-radius:16px;background:#f6f5ef;border:1px solid #e6e7df}
+.gm-inbox-filters{display:flex;gap:6px;flex-wrap:wrap}
+.gm-inbox-filters button{min-height:34px;padding:0 12px;border-radius:18px;border:1px solid #dcded6;background:#fff;color:#415957;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.gm-inbox-filters button[aria-pressed=true]{background:#163c3e;border-color:#163c3e;color:#fff}
+.gm-inbox-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gm-inbox-item{background:#fff;border:1px solid #e4e5de;border-radius:15px;padding:12px 14px;display:grid;gap:7px}
+.gm-inbox-item.is-done{opacity:.66;background:#f9f9f6}
+.gm-inbox-item.is-done .gm-it-title{text-decoration:line-through}
+.gm-it-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gm-it-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.5px;font-weight:750}
+.gm-tag{padding:2px 7px;border-radius:7px;background:#e7f4ed;color:#106449}
+.gm-tag.trip{background:#fde9dc;color:#a33f16}
+.gm-tag.by-wife{background:#fff0ea;color:#b84525}
+.gm-tag.by-husband{background:#eaf2f7;color:#245673}
+.gm-it-title{font-size:16px;font-weight:800;color:#163c3e;line-height:1.35}
+.gm-it-memo{margin:0;font-size:13.5px;color:#516462;line-height:1.5;word-break:keep-all}
+.gm-it-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}
+.gm-it-actions a,.gm-it-actions button{
+  display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:9px;
+  border:1px solid #dbe0da;background:#fff;color:#2d4a48;font:inherit;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer;
+}
+.gm-it-actions a.main{background:#ebf6ed;border-color:#c5e3cd;color:#126042}
+.gm-merge-ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.7;font-weight:600;color:#274745}
+
+@media(max-width:620px){
+  dialog.guri-modal{width:100%;margin:auto 0 0;max-width:none;max-height:92dvh;border-radius:24px 24px 0 0}
+  dialog.guri-modal .gm-stats{grid-template-columns:repeat(2,1fr)}
+}

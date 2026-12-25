@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbfaf6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>여행 일정 추천 · 삼구리네</title>
   <meta name="description" content="구리랑 떠나는 여행 일정. 남해 4박 5일, 강원 7박 8일.">
   <meta property="og:title" content="구리랑 여행 일정">
@@ -12,83 +13,95 @@
   <meta property="og:locale" content="ko_KR">
   <meta property="og:url" content="https://stans184.github.io/guri/trip/">
   <meta property="og:image" content="https://stans184.github.io/guri/home/cover.png">
+  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../drive/guri.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../home/apple-touch-icon.png">
+  <link rel="stylesheet" href="../shared/couple-ui.css?v=1">
   <style>
     *{box-sizing:border-box}
-    :root{--ink:#163c3e;--muted:#566967;--edge:#e4e5de;--paper:#fbfaf6;
+    :root{--ink:#163c3e;--green:#176953;--muted:#566967;--edge:#e4e5de;--paper:#fbfaf6;
       font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif;
       color:var(--ink);background:var(--paper);letter-spacing:-.035em;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
     body,h1,p,ul{margin:0;padding:0}
     a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
     p,h1,.words{word-break:keep-all}
-    main{width:min(1000px,100% - 32px);margin:auto;padding:max(6px,env(safe-area-inset-top)) 0 max(32px,env(safe-area-inset-bottom))}
+    main{width:min(1000px,100% - 32px);margin:auto;padding:max(6px,env(safe-area-inset-top)) 0 max(36px,env(safe-area-inset-bottom))}
 
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;flex-wrap:wrap}
+    .back{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-size:15px;font-weight:700;color:#41605e}
     .hero{position:relative;overflow:hidden;border-radius:24px;background:#f6edd7;height:clamp(190px,min(68vw,38dvh),340px)}
     .hero>img{position:absolute;right:-3%;bottom:0;width:180%;height:auto;max-width:none}
     .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(#f6edd7 38%,transparent 56%)}
     .hero div{position:relative;z-index:1;padding:25px 24px}
-    h1{font-size:clamp(42px,12.4vw,68px);font-weight:900;line-height:1.15;letter-spacing:-.075em}
+    h1{font-size:clamp(34px,9.6vw,54px);font-weight:900;line-height:1.15;letter-spacing:-.075em}
     .hero p{font-size:clamp(16px,4.4vw,20px);font-weight:600;line-height:1.5;margin-top:7px;color:#315553}
 
-    ul{list-style:none;display:grid;gap:12px;margin-top:16px}
-    li a{display:flex;align-items:center;gap:16px;padding:12px;background:#fff;border:1px solid var(--edge);border-radius:20px;box-shadow:0 3px 7px #3f351405;transition:transform .18s,box-shadow .18s}
-    li a:active{transform:scale(.985)}
-    li a:focus-visible{outline:3px solid #e28532;outline-offset:3px}
+    .filters{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .pills{display:flex;gap:6px;flex-wrap:wrap}
+    .pills button{
+      min-height:36px;padding:0 13px;border-radius:18px;border:1px solid #dcded6;background:#fff;
+      color:#3d5553;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+    }
+    .pills button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+    ul.trips{list-style:none;display:grid;gap:12px;margin-top:14px}
+    ul.trips li a{display:flex;align-items:center;gap:16px;padding:12px;background:#fff;border:1px solid var(--edge);border-radius:20px;box-shadow:0 3px 7px #3f351405;transition:transform .18s,box-shadow .18s}
+    ul.trips li a:active{transform:scale(.985)}
+    ul.trips li a:focus-visible{outline:3px solid #e28532;outline-offset:3px}
     .pic{position:relative;flex:none;width:104px;height:104px;border-radius:14px;overflow:hidden;background:#f6edd7}
     .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .namhae img{object-position:86% 50%}
-    .back{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-size:15px;font-weight:700;color:#41605e}
-    h1{font-size:clamp(34px,9.6vw,54px)!important}
     .words{flex:1;min-width:0}
+    .badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+    .b-status,.b-season{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:7px}
+    .b-status.planned{background:#e7f4ed;color:#126046}
+    .b-status.candidate{background:#f1f1ea;color:#4f6260}
+    .b-status.done{background:#163c3e;color:#fff}
+    .b-season{background:#fff4dd;color:#8a5315}
     strong{display:block;font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.055em}
     small{display:block;font-size:15px;line-height:1.5;margin-top:4px;color:var(--muted)}
     .go{flex:none;width:20px;height:20px;margin-right:4px;color:#80908b}
 
-    @media(hover:hover){li a:hover{transform:translateY(-3px);box-shadow:0 8px 24px #2c372117}}
-    @media(max-width:350px){.pic{width:84px;height:84px}li a{gap:12px}strong{font-size:18px}small{font-size:14px}}
+    .add-box{
+      margin-top:18px;padding:16px 18px;border-radius:20px;border:1.5px dashed #cfd5cc;background:#faf9f3;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    }
+    .add-box p{font-size:14.5px;color:#415957;line-height:1.5}
+    .add-box b{display:block;color:var(--ink);font-size:16px}
+    .add-box button{
+      min-height:42px;padding:0 16px;border-radius:13px;border:0;background:var(--ink);color:#fff;
+      font:inherit;font-size:14px;font-weight:750;cursor:pointer;white-space:nowrap;
+    }
+    .empty{padding:36px 0;text-align:center;color:var(--muted);font-size:15px}
+    #toast{position:fixed;left:50%;bottom:32px;z-index:9;transform:translate(-50%,16px);padding:13px 20px;border-radius:14px;background:#163c3ef2;color:#fff;font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+    #toast.show{opacity:1;transform:translate(-50%,0)}
+
+    @media(hover:hover){ul.trips li a:hover{transform:translateY(-3px);box-shadow:0 8px 24px #2c372117}}
+    @media(max-width:350px){.pic{width:84px;height:84px}ul.trips li a{gap:12px}strong{font-size:18px}small{font-size:14px}}
     @media(min-width:621px){
       main{padding-top:14px}
-      .hero{height:300px;border-radius:28px}
-      .hero>img{width:auto;height:100%;right:0}
+      .hero{height:205px;border-radius:28px}
+      .hero>img{width:max(900px,104%);height:auto;right:0}
       .hero:after{background:linear-gradient(90deg,#f6edd7 24%,transparent 56%)}
-      .hero div{padding:0 0 0 46px;height:100%;display:flex;flex-direction:column;justify-content:center}
-      ul{grid-template-columns:repeat(2,1fr);gap:18px;margin-top:20px}
-      li a{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;height:100%;position:relative}
+      .hero div{padding:0 0 0 38px;height:100%;display:flex;flex-direction:column;justify-content:center}
+      h1{font-size:40px}
+      ul.trips{grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
+      ul.trips li a{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;height:100%;position:relative}
       .pic{width:100%;height:190px;border-radius:0}
       .words{padding:18px 48px 22px 20px}
       .go{position:absolute;right:16px;bottom:26px;margin:0}
-    }
-    /* Fold cover screen: short and wide, so all three links stay in the first view. */
-    @media(max-width:620px) and (max-height:700px){
-      main{padding-top:4px}
-      .hero div{padding:18px 22px}
-      h1{font-size:clamp(36px,10vw,46px)}
-      .pic{width:84px;height:84px}
-      ul{gap:10px;margin-top:12px}
-    }
-    /* Unfolded screen: wide but short. */
-    @media(min-width:621px) and (max-height:760px){
-      main{padding:4px 0 18px}
-      .hero{height:clamp(170px,36dvh,250px);border-radius:24px}
-      h1{font-size:52px}
-      ul{gap:14px;margin-top:14px}
-      .pic{height:clamp(120px,24dvh,170px)}
-      .words{padding:14px 40px 16px 16px}
-      .go{bottom:20px;right:12px}
-    }
-    /* Unfolded and wider: keep the car clear of the title. */
-    @media(min-width:621px){
-      .hero{height:205px!important}
-      .hero>img{width:max(900px,104%);height:auto}
-      h1{font-size:40px!important}
-      .hero div{padding-left:38px}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
 <body>
   <main>
-    <a class="back" href="../">← 삼구리네</a>
+    <div class="topbar">
+      <a class="back" href="../">← 삼구리네</a>
+      <div class="guri-pill-row">
+        <button id="coupleSync" class="guri-chip" type="button"></button>
+        <button id="coupleInbox" class="guri-chip inbox-chip" type="button"></button>
+      </div>
+    </div>
     <header class="hero">
       <img src="./namhae/hero.svg" alt="" width="1200" height="276">
       <div>
@@ -96,20 +109,95 @@
         <p>구리랑 며칠 떠나 볼까요?</p>
       </div>
     </header>
+
+    <div class="filters">
+      <div class="pills" id="seasonPills" role="group" aria-label="계절별 필터"></div>
+      <div class="pills" id="statusPills" role="group" aria-label="상태별 필터"></div>
+    </div>
+
     <nav aria-label="여행 일정">
-      <ul>
-        <li class="namhae"><a href="./namhae/">
-          <span class="pic"><img src="./namhae/hero.svg" alt=""></span>
-          <span class="words"><strong>남해 4박 5일</strong><small>광주 들러서 유채꽃과 독일마을로</small></span>
-          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </a></li>
-        <li class="gangwon"><a href="./gangwon/">
-          <span class="pic"><img src="../home/trip.svg" alt=""></span>
-          <span class="words"><strong>강원 7박 8일</strong><small>캠핑카로 도는 동해와 평창</small></span>
-          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </a></li>
-      </ul>
+      <ul class="trips" id="tripList"></ul>
     </nav>
+
+    <section class="add-box">
+      <p><b>다음에 가고 싶은 지역이 떠올랐나요?</b>제주·경주·태안처럼 가고 싶은 지역을 후보함에 메모해 두면 둘이 같이 볼 수 있어요.</p>
+      <button type="button" id="addTripCandidate">+ 여행지 후보 메모하기</button>
+    </section>
   </main>
+  <div role="status" id="toast"></div>
+  <script type="module">
+    import { TRIPS, TRIP_STATUS_META } from './trips.js?v=1';
+    import { getTripStatus, subscribe, initSupabaseSync, registerPWA } from '../shared/sync.js';
+    import { bindSyncButton, bindInboxButton, openInboxModal, checkIncomingCoupleSync } from '../shared/couple-ui.js';
+
+    const $ = s => document.querySelector(s);
+    let seasonFilter = 'all', statusFilter = 'all', toastTimer;
+
+    function hint(msg) {
+      clearTimeout(toastTimer);
+      $('#toast').textContent = msg;
+      $('#toast').classList.add('show');
+      toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2200);
+    }
+
+    const seasons = [['all', '전체 계절'], ['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']];
+    const statuses = [['all', '전체 상태'], ['planned', '계획 중'], ['candidate', '후보'], ['done', '다녀옴']];
+
+    function render() {
+      $('#seasonPills').innerHTML = seasons.map(([k, txt]) =>
+        `<button type="button" data-season="${k}" aria-pressed="${seasonFilter === k}">${txt}</button>`
+      ).join('');
+      $('#statusPills').innerHTML = statuses.map(([k, txt]) =>
+        `<button type="button" data-status="${k}" aria-pressed="${statusFilter === k}">${txt}</button>`
+      ).join('');
+
+      const list = TRIPS.filter(t => {
+        const st = getTripStatus(t.id, t.defaultStatus);
+        if (seasonFilter !== 'all' && !t.seasons.includes(seasonFilter)) return false;
+        if (statusFilter !== 'all' && st !== statusFilter) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        $('#tripList').innerHTML = '<li class="empty" style="grid-column:1/-1">선택한 조건에 맞는 여행 일정이 아직 없어요. 후보함에 새 지역을 담아 보세요!</li>';
+        return;
+      }
+
+      $('#tripList').innerHTML = list.map(t => {
+        const st = getTripStatus(t.id, t.defaultStatus);
+        const stMeta = TRIP_STATUS_META[st] || TRIP_STATUS_META.planned;
+        return `<li><a href="${t.href}">
+          <span class="pic"><img src="${t.pic}" alt="" style="object-position:${t.picPos}"></span>
+          <span class="words">
+            <span class="badges">
+              <span class="b-status ${stMeta.cls}">${stMeta.short}</span>
+              <span class="b-season">${t.seasonLabel}</span>
+            </span>
+            <strong>${t.title}</strong>
+            <small>${t.subtitle}</small>
+          </span>
+          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </a></li>`;
+      }).join('');
+    }
+
+    $('#seasonPills').onclick = e => {
+      const k = e.target.closest('[data-season]')?.dataset.season;
+      if (k) { seasonFilter = k; render(); }
+    };
+    $('#statusPills').onclick = e => {
+      const k = e.target.closest('[data-status]')?.dataset.status;
+      if (k) { statusFilter = k; render(); }
+    };
+    $('#addTripCandidate').onclick = () => openInboxModal({ onToast: hint, defaultKind: 'trip' });
+
+    bindSyncButton($('#coupleSync'), { onToast: hint });
+    bindInboxButton($('#coupleInbox'), { onToast: hint, defaultKind: 'trip' });
+    subscribe(render);
+    initSupabaseSync();
+    checkIncomingCoupleSync({ onToast: hint, onMerged: render });
+    registerPWA('../sw.js');
+    render();
+  </script>
 </body>
 </html>

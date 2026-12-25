@@ -28,7 +28,7 @@ h1{font-size:clamp(31px,8.8vw,46px);font-weight:900;line-height:1.18;letter-spac
 .facts li+li{border-top:1px solid #eeefe9}
 .facts b{color:var(--ink);font-weight:800}
 
-.days{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 0;background:var(--paper)}
+.days{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 0;background:var(--paper)}
 .days button{min-height:54px;border-radius:14px;border:1px solid var(--edge);background:#fff;font-size:13px;line-height:1.35;color:var(--muted)}
 .days b{display:block;font-size:16px;font-weight:800;color:var(--ink)}
 .days [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#d3e3dc}
@@ -91,11 +91,11 @@ footer{margin-top:34px;font-size:13.5px;line-height:1.65;color:var(--muted);word
 #toast{position:fixed;left:50%;bottom:32px;z-index:9;transform:translate(-50%,16px);padding:13px 20px;border-radius:14px;background:#163c3ef2;color:#fff;font-size:15px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media(max-width:620px){h1 br{display:none}}
+@media(max-width:620px){h1 br{display:none}.days b{font-size:15px}.days button{font-size:12.5px;letter-spacing:-.05em;padding:0 2px}}
 /* Unfolded phones and larger: photo beside the details. */
 @media(min-width:621px){
-  .hero{height:clamp(190px,34dvh,280px)}
-  .hero>img{width:auto;height:112%;right:-2%}
+  .hero{height:205px}
+  .hero>img{width:max(900px,104%);height:auto;right:-2%}
   .hero:after{background:linear-gradient(90deg,#f6edd7 26%,#f6edd700 58%)}
   .hero div{height:100%;padding:0 0 0 42px;display:flex;flex-direction:column;justify-content:center}
   h1{font-size:42px}

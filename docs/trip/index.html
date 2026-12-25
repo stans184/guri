@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbfaf6">
   <title>여행 일정 추천 · 삼구리네</title>
-  <meta name="description" content="구리랑 떠나는 여행 일정. 남해 3박 4일, 강원 7박 8일.">
+  <meta name="description" content="구리랑 떠나는 여행 일정. 남해 4박 5일, 강원 7박 8일.">
   <meta property="og:title" content="구리랑 여행 일정">
-  <meta property="og:description" content="남해 3박 4일 · 강원 7박 8일">
+  <meta property="og:description" content="남해 4박 5일 · 강원 7박 8일">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:url" content="https://stans184.github.io/guri/trip/">
@@ -76,6 +76,13 @@
       .words{padding:14px 40px 16px 16px}
       .go{bottom:20px;right:12px}
     }
+    /* Unfolded and wider: keep the car clear of the title. */
+    @media(min-width:621px){
+      .hero{height:205px!important}
+      .hero>img{width:max(900px,104%);height:auto}
+      h1{font-size:40px!important}
+      .hero div{padding-left:38px}
+    }
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
@@ -93,7 +100,7 @@
       <ul>
         <li class="namhae"><a href="./namhae/">
           <span class="pic"><img src="./namhae/hero.svg" alt=""></span>
-          <span class="words"><strong>남해 3박 4일</strong><small>유채꽃과 독일마을, 광주에서 2시간</small></span>
+          <span class="words"><strong>남해 4박 5일</strong><small>광주 들러서 유채꽃과 독일마을로</small></span>
           <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
         </a></li>
         <li class="gangwon"><a href="./gangwon/">

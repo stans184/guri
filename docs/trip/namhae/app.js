@@ -7,15 +7,17 @@ const guide = 'https://ban-life.com/content/16409';
 
 // ok: walks in freely, bag: inside with a carrier, out: outdoor seats or part of the site only
 const days = [
-  { title:'1일차', short:'도착', head:'천천히 내려가는 날', lead:'오후에 출발해도 돼요. 어묵 간식 먹고 숙소에서 푹 쉬어요.', start:['광주 출발','약 2시간'], stops:[
-    { time:'16:00', name:'바래온', kind:'수제어묵 · 로컬마켓', scene:'cottage', q:'바래온 남해',
+  { title:'1일차', short:'광주', head:'광주 들러서 남해로', lead:'광주에서 볼일을 보고 남해로 넘어가요. 많이 타는 날이라 저녁엔 푹 쉬어요.', start:['수원에서 08:30 출발','약 3시간 30분'], stops:[
+    { time:'13:00', name:'광주 볼일', rest:true,
+      text:'12시쯤 도착해서 점심부터 먹고 볼일을 봐요.' },
+    { time:'16:30', move:'차로 약 2시간', name:'바래온', kind:'수제어묵 · 로컬마켓', scene:'cottage', optional:true, q:'바래온 남해',
       photos:[ban+'content/2023/05/content_1683514960.jpg', ban+'content/2023/05/body_1683514930.jpg', ban+'content/2023/05/body_1683514825.jpg'], credit:'반려생활', source:'https://ban-life.com/content/9966',
-      text:'남해읍에 있는 수제어묵 가게예요. 음료도 팔아서 도착하자마자 쉬어 가기 좋아요.',
+      text:'남해읍에 있는 수제어묵 가게예요. 음료도 팔아서 숙소 가기 전에 쉬어 가기 좋아요. 늦어지면 건너뛰세요.',
       pet:['bag','실내 가능 · 안거나 케이지'], rule:'어묵 진열대 근처는 갈 수 없고 마당 자리도 있어요. 2023년 안내라 들어가기 전에 물어보세요.', walk:'거의 안 걸어요', hours:'11:00–18:00' },
-    { time:'17:30', move:'숙소에 따라 15~30분', name:'숙소 체크인', kind:'3박 연박', scene:'sea', rest:true,
+    { time:'18:00', move:'숙소에 따라 15~30분', name:'숙소 체크인', rest:true,
       text:'저녁은 숙소에서 바비큐나 포장으로. 장 볼 거라면 남해읍에서 미리 사 두면 편해요.' }
   ]},
-  { title:'2일차', short:'유채꽃', head:'유채꽃과 다랭이논', lead:'남쪽 바닷길을 따라가요. 꽃이 가장 예쁜 날씨에 맞춰 3일차와 바꿔도 좋아요. 힘들면 첫 번째 정원은 건너뛰어도 돼요.', stops:[
+  { title:'2일차', short:'유채꽃', head:'유채꽃과 다랭이논', lead:'남쪽 바닷길을 따라가요. 날씨가 흐리면 파라다랑스만 4일차로 미뤄도 돼요. 힘들면 첫 번째 정원은 건너뛰어도 돼요.', stops:[
     { time:'10:00', move:'숙소에 따라 10~35분', name:'섬이정원', kind:'바다가 보이는 정원', scene:'arboretum', optional:true, q:'섬이정원 남해', tel:'010-2255-3577',
       photos:[kto+'51/3304451_image2_1.jpg'], credit:'한국관광공사', source:'https://bemypet.kr/pet-places/3928',
       text:'다랑논과 돌담을 살려 만든 유럽풍 정원이에요. 연못에 하늘이 비치는 곳이 사진 명소예요.',
@@ -53,11 +55,25 @@ const days = [
       text:'나라별로 꾸민 정원 마을이에요. 한 바퀴 도는 데 30분에서 1시간 걸려요.',
       pet:['bag','이동가방이나 유모차'], rule:'안쪽에 강아지와 앉을 수 있는 테라스 카페가 있어요.', walk:'유모차로 한 바퀴', hours:'09:00–18:00 · 화요일 휴관', fee:'최근 안내로는 무료', extra:'오후 5시까지 들어가야 해요' }
   ]},
-  { title:'4일차', short:'아침 바다', head:'바다 보며 아침', lead:'체크아웃하고 테라스에서 브런치. 그대로 집으로 가요.', stops:[
+  { title:'4일차', short:'쉬는 날', head:'쉬엄쉬엄 보내는 날', lead:'늦잠 자고 가까운 곳만 둘러봐요. 전날까지 못 본 유채꽃이 있으면 오늘 가요.', stops:[
     { time:'10:30', move:'숙소에 따라 10~30분', name:'크란츠러 카페', kind:'브런치 · 바다 테라스', scene:'veranda', video:'1', q:'크란츠러 카페 남해', tel:'055-867-8382', source:'http://bbsj.kr/sijang/store.php?sto_idx=477',
       text:'독일마을 언덕 중간에 있어요. 수제 소시지와 핫도그, 커피를 바다를 보면서 먹을 수 있어요.',
-      pet:['out','야외 테라스'], rule:'바람이 불면 추우니 담요를 챙기세요.', walk:'거의 안 걸어요', hours:'09:00–22:00' }
-  ], end:['광주까지 약 2시간 15분','수원까지는 약 4시간 40분이에요. 중간에 한두 번 쉬어 가세요.'] }
+      pet:['out','야외 테라스'], rule:'바람이 불면 추우니 담요를 챙기세요.', walk:'거의 안 걸어요', hours:'09:00–22:00' },
+    { time:'12:30', move:'차로 10분', name:'바람흔적미술관', kind:'저수지 옆 바람개비', scene:'reservoir', q:'남해 바람흔적미술관', tel:'010-7542-3034',
+      photos:[kto+'14/3558614_image2_1.jpg'], credit:'한국관광공사', source:'https://bemypet.kr/pet-places/3079',
+      text:'사람보다 큰 바람개비가 서 있는 작은 미술관이에요. 저수지를 보며 바깥만 둘러봐도 좋아요.',
+      pet:['out','바깥만 · 크기 제한 없음'], rule:'실내 전시실은 강아지가 못 들어가요. 한 명씩 번갈아 보세요.', walk:'짧은 산책', hours:'10:00–18:00 · 월·화요일 휴관', fee:'무료' },
+    { time:'14:15', move:'차로 25분', name:'설리스카이워크', kind:'바다 위 전망대', scene:'sea', optional:true, q:'설리스카이워크', tel:'055-867-4252',
+      photos:[ban+'content/2025/08/body_1755373759.jpg', ban+'content/2025/08/body_1755373802.jpg'], credit:'반려생활', source:guide,
+      text:'바다 쪽으로 길게 뻗은 전망대예요. 경사로와 엘리베이터가 있어서 유모차로도 갈 수 있어요.',
+      pet:['bag','리드줄 · 상황에 따라 이동가방'], rule:'바닥에 유리가 있어서 무서워하면 안고 걸으세요.', walk:'유모차로 잠깐', hours:'09:00–18:00 · 화요일 휴무', fee:'어른 2,000원' },
+    { time:'15:30', move:'숙소에 따라 5~35분', name:'숙소에서 푹 쉬기', rest:true,
+      text:'마지막 밤이에요. 짐을 미리 싸 두면 내일 아침이 편해요.' }
+  ]},
+  { title:'5일차', short:'집으로', head:'광주 들러서 집으로', lead:'아침에 일찍 나와서 광주에 들렀다가 올라가요.', start:['남해 숙소에서 09:00 출발','약 2시간 20분'], stops:[
+    { time:'11:30', name:'광주 볼일', rest:true,
+      text:'볼일 보고 점심 먹은 다음 올라가요.' }
+  ], end:['수원까지 약 3시간 30분','점심 먹고 출발하면 저녁 전에 도착해요. 중간에 한두 번 쉬어 가세요.'] }
 ];
 const stays = [
   { name:'댕댕이 애견 펜션 블루', tag:'추천', q:'남해 댕댕이 애견 펜션 블루', link:'https://ban-life.com/accommodation/7270', linkText:'요금·예약 보기',
@@ -103,14 +119,14 @@ function stop(s) {
 }
 const moving = s => s.move ? `<li class="move">${icon(glyph.car)}${s.move}</li>` : '';
 
-let current = Math.max(0, ['#1','#2','#3','#4'].indexOf(location.hash));
+let current = Math.max(0, days.findIndex((_,i) => location.hash === '#'+(i+1)));
 function draw() {
   const d = days[current];
   $('#days').innerHTML = days.map((x,i) => `<button data-day="${i}" aria-pressed="${i===current}"><b>${x.title}</b>${x.short}</button>`).join('');
   $('#day').innerHTML = `<div class="lead"><h2>${d.head}</h2><p>${d.lead}</p></div>
     <ol>${d.start ? `<li class="move">${icon(glyph.car)}${d.start.join(' · ')}</li>` : ''}${d.stops.map(stop).join('')}
     ${d.end ? `<li class="move">${icon(glyph.car)}${d.end[0]}</li><li class="stop rest"><time>출발</time><div><h3>집으로</h3><p>${d.end[1]}</p></div></li>` : ''}</ol>
-    ${current < 3 ? `<button class="next" data-day="${current+1}">${days[current+1].title} 보기 · ${days[current+1].head}</button>` : ''}`;
+    ${current < days.length-1 ? `<button class="next" data-day="${current+1}">${days[current+1].title} 보기 · ${days[current+1].head}</button>` : ''}`;
 }
 document.addEventListener('click', e => {
   const next = e.target.closest('[data-day]');
@@ -155,11 +171,11 @@ function hint(text) {
 }
 $('#share').onclick = async () => {
   const url = location.origin + location.pathname;
-  if (navigator.share) { try { await navigator.share({ title:'구리랑 남해 3박 4일', url }); } catch {} return; }
+  if (navigator.share) { try { await navigator.share({ title:'구리랑 남해 4박 5일', url }); } catch {} return; }
   try { await navigator.clipboard.writeText(url); hint('링크를 복사했어요.'); } catch { hint('주소창의 링크를 복사해 주세요.'); }
 };
 window.addEventListener('hashchange', () => {
-  const i = ['#1','#2','#3','#4'].indexOf(location.hash);
+  const i = days.findIndex((_,n) => location.hash === '#'+(n+1));
   if (i >= 0 && i !== current) { current = i; draw(); }
 });
 draw();

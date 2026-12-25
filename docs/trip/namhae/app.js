@@ -7,7 +7,7 @@ const guide = 'https://ban-life.com/content/16409';
 
 // ok: walks in freely, bag: inside with a carrier, out: outdoor seats or part of the site only
 const days = [
-  { title:'1일차', week:'월', head:'천천히 내려가는 날', lead:'오후에 출발해도 돼요. 어묵 간식 먹고 숙소에서 푹 쉬어요.', start:['광주 출발','약 2시간'], stops:[
+  { title:'1일차', short:'도착', head:'천천히 내려가는 날', lead:'오후에 출발해도 돼요. 어묵 간식 먹고 숙소에서 푹 쉬어요.', start:['광주 출발','약 2시간'], stops:[
     { time:'16:00', name:'바래온', kind:'수제어묵 · 로컬마켓', scene:'cottage', q:'바래온 남해',
       photos:[ban+'content/2023/05/content_1683514960.jpg', ban+'content/2023/05/body_1683514930.jpg', ban+'content/2023/05/body_1683514825.jpg'], credit:'반려생활', source:'https://ban-life.com/content/9966',
       text:'남해읍에 있는 수제어묵 가게예요. 음료도 팔아서 도착하자마자 쉬어 가기 좋아요.',
@@ -15,7 +15,7 @@ const days = [
     { time:'17:30', move:'숙소에 따라 15~30분', name:'숙소 체크인', kind:'3박 연박', scene:'sea', rest:true,
       text:'저녁은 숙소에서 바비큐나 포장으로. 장 볼 거라면 남해읍에서 미리 사 두면 편해요.' }
   ]},
-  { title:'2일차', week:'화', head:'다랭이논과 바다', lead:'남쪽 바닷길을 따라가요. 힘들면 첫 번째 정원은 건너뛰어도 돼요.', stops:[
+  { title:'2일차', short:'유채꽃', head:'유채꽃과 다랭이논', lead:'남쪽 바닷길을 따라가요. 꽃이 가장 예쁜 날씨에 맞춰 3일차와 바꿔도 좋아요. 힘들면 첫 번째 정원은 건너뛰어도 돼요.', stops:[
     { time:'10:00', move:'숙소에 따라 10~35분', name:'섬이정원', kind:'바다가 보이는 정원', scene:'arboretum', optional:true, q:'섬이정원 남해', tel:'010-2255-3577',
       photos:[kto+'51/3304451_image2_1.jpg'], credit:'한국관광공사', source:'https://bemypet.kr/pet-places/3928',
       text:'다랑논과 돌담을 살려 만든 유럽풍 정원이에요. 연못에 하늘이 비치는 곳이 사진 명소예요.',
@@ -30,13 +30,13 @@ const days = [
     { time:'13:45', move:'차로 25분', name:'파라다랑스', kind:'유채꽃밭 · 카페', scene:'blooms', video:'2', q:'파라다랑스 남해',
       photos:[kto+'04/3500704_image2_1.jpg', kto+'03/3500703_image2_1.JPG', kto+'00/3500700_image2_1.jpg', kto+'01/3500701_image2_1.jpg'], credit:'한국관광공사', source:'https://www.ardentnews.co.kr/news/articleView.html?idxno=12343',
       text:'다랑논 3만 평에 봄이면 유채꽃이 펴요. 강아지 놀이터도 있고, 카페에서 유자라떼도 마실 수 있어요.',
-      pet:['ok','강아지 동반 가능'], rule:'2025년 행사 때는 키 40cm까지였어요. 아래쪽 주차장이 카페와 가까워요.', walk:'꽃밭 산책 조금', hours:'공원 언제나 · 카페 09:00–18:00', fee:'무료', extra:'카페는 겨울에 쉬어요. 2026년에는 3월 둘째 주에 다시 열었어요' },
+      pet:['ok','강아지 동반 가능'], rule:'2025년 행사 때는 키 40cm까지였어요. 아래쪽 주차장이 카페와 가까워요.', walk:'꽃밭 산책 조금', hours:'공원 언제나 · 카페 09:00–18:00', fee:'무료', extra:'카페는 겨울에 쉬고 꽃 피는 3월에 다시 열어요' },
     { time:'15:15', move:'차로 5분', name:'상주은모래비치', kind:'소나무 숲길', scene:'sea', q:'상주은모래비치',
       photos:[ban+'content/2025/08/body_1755373654.JPG', ban+'content/2025/08/body_1755373588.JPG', ban+'content/2025/08/body_1755373820.JPG', ban+'content/2025/08/body_1755373812.JPG'], credit:'반려생활', source:guide,
       text:'모래밭 바로 뒤가 소나무 숲이에요. 모래를 밟지 않고 그늘에서 바다를 볼 수 있어요.',
       pet:['ok','크기 제한 없음'], rule:'리드줄과 배변봉투만 챙기면 돼요.', walk:'평평한 숲길', hours:'언제나', fee:'무료' }
   ]},
-  { title:'3일차', week:'수', head:'독일마을 날', lead:'가게들이 모여 있어서 차를 거의 안 타요. 숙소에서 느긋하게 나와도 돼요.', stops:[
+  { title:'3일차', short:'독일마을', head:'독일마을 날', lead:'가게들이 모여 있어서 차를 거의 안 타요. 숙소에서 느긋하게 나와도 돼요.', stops:[
     { time:'11:00', move:'숙소에 따라 15~30분', name:'김식당', kind:'점심 · 해물라면', scene:'retro', video:'1', q:'남해 김식당 해물라면', tel:'0507-1390-6999', source:'https://www.diningcode.com/profile.php?rid=WXw43z5UA3rd',
       text:'해물이 가득 든 라면으로 알려진 동네 식당이에요. 테라스 자리도 있고 고양이들이 살아요.',
       pet:['bag','실내 가능 · 이동가방이나 유모차'], rule:'지금도 실내에 들어갈 수 있는지 전화로 물어보세요.', walk:'거의 안 걸어요', hours:'10:00–19:00 · 화요일 휴무', extra:'평일 오후 3시 반부터 1시간 넘게 쉬어요' },
@@ -53,7 +53,7 @@ const days = [
       text:'나라별로 꾸민 정원 마을이에요. 한 바퀴 도는 데 30분에서 1시간 걸려요.',
       pet:['bag','이동가방이나 유모차'], rule:'안쪽에 강아지와 앉을 수 있는 테라스 카페가 있어요.', walk:'유모차로 한 바퀴', hours:'09:00–18:00 · 화요일 휴관', fee:'최근 안내로는 무료', extra:'오후 5시까지 들어가야 해요' }
   ]},
-  { title:'4일차', week:'목', head:'바다 보며 아침', lead:'체크아웃하고 테라스에서 브런치. 그대로 집으로 가요.', stops:[
+  { title:'4일차', short:'아침 바다', head:'바다 보며 아침', lead:'체크아웃하고 테라스에서 브런치. 그대로 집으로 가요.', stops:[
     { time:'10:30', move:'숙소에 따라 10~30분', name:'크란츠러 카페', kind:'브런치 · 바다 테라스', scene:'veranda', video:'1', q:'크란츠러 카페 남해', tel:'055-867-8382', source:'http://bbsj.kr/sijang/store.php?sto_idx=477',
       text:'독일마을 언덕 중간에 있어요. 수제 소시지와 핫도그, 커피를 바다를 보면서 먹을 수 있어요.',
       pet:['out','야외 테라스'], rule:'바람이 불면 추우니 담요를 챙기세요.', walk:'거의 안 걸어요', hours:'09:00–22:00' }
@@ -106,7 +106,7 @@ const moving = s => s.move ? `<li class="move">${icon(glyph.car)}${s.move}</li>`
 let current = Math.max(0, ['#1','#2','#3','#4'].indexOf(location.hash));
 function draw() {
   const d = days[current];
-  $('#days').innerHTML = days.map((x,i) => `<button data-day="${i}" aria-pressed="${i===current}"><b>${x.title}</b>${x.week}요일</button>`).join('');
+  $('#days').innerHTML = days.map((x,i) => `<button data-day="${i}" aria-pressed="${i===current}"><b>${x.title}</b>${x.short}</button>`).join('');
   $('#day').innerHTML = `<div class="lead"><h2>${d.head}</h2><p>${d.lead}</p></div>
     <ol>${d.start ? `<li class="move">${icon(glyph.car)}${d.start.join(' · ')}</li>` : ''}${d.stops.map(stop).join('')}
     ${d.end ? `<li class="move">${icon(glyph.car)}${d.end[0]}</li><li class="stop rest"><time>출발</time><div><h3>집으로</h3><p>${d.end[1]}</p></div></li>` : ''}</ol>

@@ -32,7 +32,7 @@ const days = [
       text:'다랑논 3만 평에 봄이면 유채꽃이 펴요. 강아지 놀이터도 있고, 카페에서 유자라떼도 마실 수 있어요.',
       pet:['ok','강아지 동반 가능'], rule:'2025년 행사 때는 키 40cm까지였어요. 아래쪽 주차장이 카페와 가까워요.', walk:'꽃밭 산책 조금', hours:'공원 언제나 · 카페 09:00–18:00', fee:'무료', extra:'카페는 겨울에 쉬어요. 2026년에는 3월 둘째 주에 다시 열었어요' },
     { time:'15:15', move:'차로 5분', name:'상주은모래비치', kind:'소나무 숲길', scene:'sea', q:'상주은모래비치',
-      photos:[ban+'content/2025/08/body_1755373812.JPG', ban+'content/2025/08/body_1755373588.JPG', ban+'content/2025/08/body_1755373820.JPG', ban+'content/2025/08/body_1755373654.JPG'], credit:'반려생활', source:guide,
+      photos:[ban+'content/2025/08/body_1755373654.JPG', ban+'content/2025/08/body_1755373588.JPG', ban+'content/2025/08/body_1755373820.JPG', ban+'content/2025/08/body_1755373812.JPG'], credit:'반려생활', source:guide,
       text:'모래밭 바로 뒤가 소나무 숲이에요. 모래를 밟지 않고 그늘에서 바다를 볼 수 있어요.',
       pet:['ok','크기 제한 없음'], rule:'리드줄과 배변봉투만 챙기면 돼요.', walk:'평평한 숲길', hours:'언제나', fee:'무료' }
   ]},

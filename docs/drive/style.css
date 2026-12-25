@@ -59,6 +59,17 @@ h1{font-size:clamp(36px,4.22vw,56px);font-weight:900;line-height:1.28;letter-spa
 #basis .info{width:16px;margin-left:1px;color:#60726a}
 .finder{margin:28px 0 14px}
 .browse,.listhead,.dialoghead,footer{justify-content:space-between}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zones button{justify-content:flex-start;gap:13px;text-align:left;padding:15px 20px;border-radius:18px;border:1.5px solid #dcded6;background:#fff;font-size:19px;font-weight:800;letter-spacing:-.05em;color:#395452;transition:background .15s}
+.zones span{flex:1;line-height:1.3}
+.zones small{display:block;font-size:13px;font-weight:500;color:#667671;letter-spacing:-.03em}
+.zones b{font-size:15px;font-weight:800;color:var(--green);background:#e5f0e9;border-radius:20px;padding:3px 10px}
+.zones .icon{width:27px;height:27px;color:var(--green)}
+.zones [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.zones [aria-pressed=true] small{color:#c9d8d3}
+.zones [aria-pressed=true] .icon{color:#f2c077}
+.zones [aria-pressed=true] b{background:#ffffff26;color:#fff}
+.note{font-size:14px;line-height:1.6;color:var(--muted);margin:12px 3px 18px}
 .browse{gap:15px}
 .tabs,.searchbox{gap:8px;font-size:14px}
 .tabs button,.searchbox>button,.searchbox label,.filterBody button{
@@ -66,7 +77,7 @@ h1{font-size:clamp(36px,4.22vw,56px);font-weight:900;line-height:1.28;letter-spa
   padding:0 16px;border-radius:22px;border:1px solid #dcded6;
   background:#fff;font-weight:600;color:#395452;transition:background .15s;
 }
-.tabs button:first-child{min-width:72px}
+.tabs button:first-child{min-width:60px}
 .tabs button[aria-pressed=true],.filterBody button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
 .tabs .icon{width:17px;height:17px}
 .tabs .star{color:#dc8830;fill:#f2a83c;stroke-width:1.4}
@@ -97,7 +108,8 @@ label.sort{position:relative;font-size:14px;font-weight:600;color:var(--muted)}
 .strip .photo{position:static;flex:0 0 92%;width:92%;scroll-snap-align:start}
 .strip .photo:only-child{flex-basis:100%;width:100%}
 .strip:focus-visible{outline:3px solid #e28532;outline-offset:-3px}
-.credit{position:absolute;right:12px;bottom:12px;z-index:2;font-size:12px;font-weight:600;color:#fff;background:#142f31b8;border-radius:20px;padding:6px 10px}
+.art>.credit .icon{width:15px;height:15px}
+.credit{display:flex;align-items:center;gap:5px;max-width:60%;position:absolute;right:12px;bottom:12px;z-index:3;font-size:12px;font-weight:600;color:#fff;background:#142f31b8;border-radius:20px;padding:6px 10px}
 .duration,.round,.like{position:absolute;display:flex;align-items:center;justify-content:center;background:#fffef9f5;border-radius:30px;box-shadow:0 1px 4px #231c181c}
 .duration{bottom:13px;left:15px;font-size:14px;gap:6px;font-weight:800;padding:6px 11px;letter-spacing:-.02em;z-index:2;pointer-events:none}
 .duration .icon{width:17px;height:17px}
@@ -144,9 +156,10 @@ dialog .art{flex:none}
 .advice b,.infoBody h3{display:block;font-size:16px;line-height:1.5}
 .advice .badge{background:none;padding:0;font-size:14px;margin-bottom:5px}
 .advice p{margin:4px 0;font-size:14px}
-.advice a,.more{display:inline-flex;align-items:center;font-size:14px;font-weight:650;gap:3px;min-height:32px}
+.advice a{display:inline-flex;align-items:center;font-size:14px;font-weight:650;gap:3px;min-height:32px}
 .advice a{font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.more{color:var(--green);min-height:42px}
+.naverPhotos{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;min-height:46px;border-radius:13px;background:#ebf6ed;border:1px solid #c5e3cd;color:#126042;font-size:15px;font-weight:700}
+.naverPhotos .external{width:15px}
 dl>div{display:grid;grid-template-columns:48px 1fr;font-size:14px;line-height:1.6;padding:5px 0;align-items:start}
 dt{color:var(--muted);font-weight:650}
 dd{font-weight:500}
@@ -244,6 +257,12 @@ small{font-size:13px;color:#667671}
   #basis{font-size:13px;gap:4px;min-height:28px}
   #basis .icon{width:14px}
   .finder{margin:16px 0 10px}
+  .zones{gap:8px}
+  .zones button{padding:12px;gap:8px;font-size:17px;border-radius:16px}
+  .zones .icon{width:23px;height:23px}
+  .zones small{font-size:11.5px}
+  .zones b{font-size:13px;padding:2px 7px}
+  .note{font-size:13px;margin:10px 2px 14px}
   .tabs{font-size:clamp(12px,3.45vw,14px);gap:6px;justify-content:space-between}
   .tabs button{padding:0 8px;gap:4px;flex:auto;min-width:0}
   .tabs button:first-child{min-width:0}

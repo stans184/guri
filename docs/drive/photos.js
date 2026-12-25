@@ -1,9 +1,13 @@
-// Venue photos shown from each place's 반려생활 listing (the listing is credited
-// and linked in the detail sheet). First photo = listing's main photo.
+// Venue photos shown from each place's 반려생활 listing, and park photos from Wikimedia
+// Commons (both credited and linked in the detail sheet). First photo = listing's main photo.
 // A place without an entry, or a photo that fails to load, keeps its illustration.
 const base = 'https://files.ban-life.com/store/';
 const listing = id => 'https://ban-life.com/store/view?id=' + id + '&type=s';
 const entry = (id, ...files) => ({credit:'반려생활', link:listing(id), urls:files.map(f => base + f)});
+// Freely licensed photos of parks and landmarks from Wikimedia Commons.
+const commons = (credit, ...files) => ({credit,
+  link:'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(files[0]),
+  urls:files.map(f => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=960')});
 
 export const photos = {
   // 고매커피
@@ -118,5 +122,94 @@ export const photos = {
   // 코울러
   '1173042676': entry(17166,
     '2022/08/17166110cf65ba-bdbb-4428-a79b-60cd3a206b48.jpg',
-    '2022/08/1716625760f8f5-c4a6-4307-8489-7ec9bac91d45.jpg')
+    '2022/08/1716625760f8f5-c4a6-4307-8489-7ec9bac91d45.jpg'),
+  // 러셀브런치
+  '1240832908': entry(18968,
+    '2023/01/189681b775dd3a-29e7-4572-82fd-9f791aae5c35.jpeg',
+    '2023/01/189682cef2b6bb-2ad4-4ac8-8385-0b0248dbe893.jpeg',
+    '2023/01/1896836c9ecaea-1a24-4b31-896f-450ec8ef59d2.jpeg',
+    '2023/01/18968467c508d4-b06c-49fa-a229-c87785e25ab1.jpeg',
+    '2023/01/1896856bd81106-34ea-48f4-905f-c6d6bd18781e.jpeg'),
+  // 기븐조잇 광교본점
+  '1869054456': entry(22158,
+    '2023/04/22158136d63c53-85ce-4c34-8d59-e027c1eaa177.jpg',
+    '2023/04/22158238b58f0a-baec-4403-b633-bda6ec137f9f.jpg',
+    '2023/04/221583afa24e8d-38f2-44f4-85d0-6cc1f98c3150.jpg',
+    '2023/04/22158435bc47d7-a5e2-45f6-9110-840920578678.jpg',
+    '2023/04/221585d3a65ca4-5dc6-4ecc-abc1-45a46e08798a.jpg'),
+  // 버브
+  '1061672879': entry(30468,
+    '2025/11/3046812f10ca2c-a683-4820-b706-05c9c7381b3a.jpg',
+    '2025/11/30468205b25760-8bd4-4903-aa32-bb12c59cc4d5.jpg',
+    '2025/11/304683ca8ed4b2-00ff-4f57-8459-b5e5b7dce111.jpg',
+    '2025/11/304684b9297247-2c2a-49e6-b39c-413120d84445.jpg',
+    '2025/11/30468559f0e484-6bed-47a4-aac8-1b7dcb8e8c6f.jpg'),
+  // 맨션1102 동탄점
+  '1817618720': entry(19523,
+    '2024/07/1952314c7ff9bf-6777-47a7-8839-e39be4f881ff.jpg',
+    '2025/10/19523258d28744-186c-47f5-bd8e-6854ec0e18f8.jpg',
+    '2022/11/1952318d10ddc6-6cb8-4eca-8243-c5d0e6399c0f.jpg',
+    '2022/11/1952325a2d376a-7444-4092-940c-1fb9da97e0d0.jpg',
+    '2022/11/1952339249560e-27ba-4a75-ac8c-09a213b4ecfb.jpg'),
+  // 렐리쉬 안산
+  '1969460212': entry(23685,
+    '2023/07/23685186915f3c-1d7c-4ba2-88c0-3b002eecff40.jpg',
+    '2023/07/236852b6724d05-b541-43be-92ec-000bbbd761c4.jpg',
+    '2023/07/2368537f679582-fe15-4e9c-a4d3-3c0bd616021e.jpg',
+    '2023/07/2368548eb13fb1-720e-4ef2-9ac4-f665f68c0c55.jpg',
+    '2023/07/236855947b7b49-67e0-431a-a3f1-d10a006bf600.jpg'),
+  // 카페하루
+  '1342948721': entry(15959,
+    '2022/07/1595912600d9a7-ded2-4f20-9c8d-7c39e851585d.jpg',
+    '2022/07/15959201ef7ee0-6962-453a-9d4e-3f2ce9992d32.jpg',
+    '2022/07/1595933f4201ec-7473-4ee5-9edc-88220ce7a2ce.jpg',
+    '2022/07/159594a92209b9-c4af-4eb4-8e6f-484f0ee825d5.jpg',
+    '2022/07/1595952a5d8aa2-e429-46e8-9a7f-5de756a25204.jpg'),
+  // 인유어코너
+  '1998519406': entry(26328,
+    '2024/06/263282ff9b701e-13d4-4f12-b45c-462556a7bf46.jpg',
+    '2024/06/26328104875fac-9af4-46c4-9ac8-d3699563a2a6.jpg',
+    '2025/10/263283372fbb99-4f83-4025-8c46-23e5ffe11fd8.jpg',
+    '2025/10/263284c5f91483-09c9-4fd3-94e1-7f0ea123de28.jpg',
+    '2025/10/263285e7f3f410-3bae-4a5e-8e4b-770a92bb8113.jpg'),
+  // 카페써밋
+  'cafe-summit': entry(19766,
+    '2023/01/197661c8df5e6d-a87c-45e9-b764-6a0f6f2c0d7e.jpg',
+    '2023/01/197662a3f472ed-7a5f-4bee-ad78-5ae1eeef6e1c.jpg',
+    '2023/01/197663d45f14b5-0c41-4c8d-b637-b8c47b41698a.jpg',
+    '2023/01/1976646e251f67-fef1-4e1a-8440-6b54908daa3b.jpg'),
+  // 버트
+  'beoteu': entry(26924,
+    '2024/08/2692412a6067df-64ca-4d81-96e8-179939819f13.jpg',
+    '2024/08/2692420d7b291b-efb0-4ef5-853e-5ff592c9e258.jpg',
+    '2024/08/269243829eb359-acaa-4592-a7b8-18bfe21a9104.jpg',
+    '2024/08/26924449615250-a52c-4c05-89e0-d8559dc35d95.jpg'),
+  // 광교호수공원
+  'gwanggyo-lake': commons('Moonhayun · CC BY-SA 4.0',
+    '광교호수공원.jpg'),
+  // 수원화성
+  'hwaseong-fortress': commons('Bernard Gagnon · CC0',
+    'Hwaseong Fortress 02.jpg'),
+  // 방화수류정
+  'banghwasuryujeong': commons('Jpbarrass · Public domain',
+    'Banghwasuryujeong - Hwaseong Fortress - Daytime - 2008-10-17.JPG',
+    'Banghwasuryujeong - Hwaseong Fortress - Nighttime - 2008-10-23.JPG'),
+  // 독산성
+  'doksanseong': commons('Korearoadtour · CC BY-SA 4.0',
+    '독산성과-세마대지-1.jpg',
+    '독산성과-세마대지-2.jpg',
+    '독산성과-세마대지-3.jpg',
+    '독산성과-세마대지-4.jpg'),
+  // 서호공원
+  'seoho-park': commons('Yeoncong323 · CC BY-SA 4.0',
+    '서호공원.jpg'),
+  // 만석공원
+  'manseok-park': commons('수원시 · CC BY-SA 4.0',
+    '만석거.jpg'),
+  // 용주사
+  'yongjusa': commons('한국불교문화사업단 · CC BY-SA 4.0',
+    '용주사4.jpg',
+    '용주사3.JPG',
+    '용주사2.JPG',
+    '용주사1.JPG')
 };

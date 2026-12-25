@@ -22,6 +22,11 @@ export function mapPlatform({userAgent, maxTouchPoints}) {
 }
 
 export function mapLinks(place, platform, pageURL) {
+  // Places without a stored Naver ID open as a search, where directions are one tap away.
+  if (place.query) {
+    const query = encode(place.query);
+    return {search: link('search?query=' + query, 'https://map.naver.com/p/search/' + query)};
+  }
   const poi = p => [p.route, encode(p.name), p.id, 'PLACE_POI'].join(',');
   const mapWeb = 'https://map.naver.com/p/entry/place/' + place.id;
   const carWeb = 'https://map.naver.com/p/directions/' + poi(origin) + '/' + poi(place) + '/-/car';

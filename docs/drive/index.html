@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbfaf6">
-  <meta name="description" content="수원 정자3동에서 한 시간 안에 갈 수 있는 주말 나들이 30곳. 구리와 함께 앉을 자리부터 길찾기까지.">
+  <meta name="description" content="수원 정자3동에서 한 시간 안에 갈 수 있는 반려견 동반 나들이. 실내 동반 20곳과 야외 한정 20곳을 나눠 담았어요.">
   <meta property="og:title" content="구리랑 주말 드라이브">
-  <meta property="og:description" content="수원에서 출발하는 반려견 동반 나들이 30곳. 이번 주말엔 어디 갈까?">
+  <meta property="og:description" content="실내 동반 20곳, 야외 한정 20곳. 이번 주말엔 어디 갈까?">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:image" content="https://stans184.github.io/guri/drive/weekend.png">
+  <meta property="og:image" content="https://stans184.github.io/guri/drive/weekend.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="호숫가로 드라이브를 떠나는 구리">
-  <title>구리랑 주말 드라이브 · 수원 출발 30곳</title>
+  <title>구리랑 주말 드라이브 · 수원 출발 40곳</title>
   <link rel="icon" href="./guri.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=4">
-  <script type="module" src="./app.js?v=4"></script>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <script type="module" src="./app.js?v=5"></script>
 </head>
 <body>
   <header class="wrap top">
@@ -37,13 +37,13 @@
       </div>
     </section>
     <section class="finder" aria-label="장소 찾기">
+      <div class="zones" role="group" aria-label="실내와 야외 나눠 보기">
+        <button data-zone="in" aria-pressed="true"><i data-icon="home"></i><span>실내 동반<small>추운 날엔 여기</small></span><b>20</b></button>
+        <button data-zone="out" aria-pressed="false"><i data-icon="tree"></i><span>야외 한정<small>테라스·산책</small></span><b>20</b></button>
+      </div>
+      <p class="note" id="note"></p>
       <div class="browse">
-        <div class="tabs" role="group" aria-label="둘러보기">
-          <button data-mode="all" aria-pressed="true">전체</button>
-          <button data-mode="five" aria-pressed="false"><i data-icon="star"></i>추천 5곳</button>
-          <button data-mode="inside" aria-pressed="false"><i data-icon="paw"></i>실내 동반</button>
-          <button data-mode="near" aria-pressed="false"><i data-icon="car"></i>30분 이내</button>
-        </div>
+        <div class="tabs" id="modes" role="group" aria-label="둘러보기"></div>
         <div class="searchbox">
           <label><i data-icon="search"></i><input id="query" type="search" placeholder="장소, 동네, 메뉴 검색" aria-label="장소, 동네, 메뉴 검색" autocomplete="off" enterkeyhint="search"></label>
           <button id="filter" aria-label="상세 필터" aria-haspopup="dialog"><i data-icon="filter"></i><span>필터</span><b hidden id="filterN"></b></button>
@@ -65,7 +65,7 @@
     <footer>
       <div><b>수원 정자3동 행정복지센터 기준</b>
         <p>2026년 12월 26일 토요일 오전 10시 30분 출발로 조회한 네이버 지도 예상 시간이에요. 실시간 교통과 영업 정보는 출발 전에 확인해 주세요.</p>
-        <p>매장 사진은 반려생활에 등록된 사진이고, 지금 모습과 다를 수 있어요. 아직 사진이 없는 곳은 일러스트로 보여 드려요.</p>
+        <p>‘약’이 붙은 시간은 도로 경로로 계산한 대략적인 시간이에요. 매장 사진은 반려생활, 공원 사진은 위키미디어 공용에 올라온 사진이라 지금 모습과 다를 수 있어요. 그림으로 나오는 곳은 네이버 지도에서 사진을 볼 수 있어요.</p>
       </div>
       <a href="#topTitle">맨 위로 <i data-icon="up"></i></a>
     </footer>
@@ -80,8 +80,8 @@
     <div class="dialoghead"><h2 id="infoTitle">드라이브 기준</h2><button data-dismiss aria-label="안내 닫기"><i data-icon="close"></i></button></div>
     <div class="infoBody">
       <h3>출발지</h3><p>수원시 장안구 대평로 85<br>정자3동 행정복지센터</p>
-      <h3>차로 1시간 이내</h3><p>네이버 지도에서 2026년 12월 26일(토) 오전 10시 30분에 출발한다고 설정했어요. 편도 예상 시간이라 교통이나 날씨에 따라 달라지고 주차 시간은 빠져 있어요.</p>
-      <h3>구리가 앉을 자리</h3><p>‘실내 동반’에는 본관과 별채 등 실내 좌석을 안내한 곳만 담았어요. 온실과 야외석은 따로 구분했어요. 2026년 12월 25일에 확인한 매장 안내와 방문 후기를 바탕으로 정리했어요. 규정이나 영업시간은 바뀔 수 있어요.</p>
+      <h3>차로 1시간 이내</h3><p>네이버 지도에서 2026년 12월 26일(토) 오전 10시 30분에 출발한다고 설정했어요. 편도 예상 시간이라 교통이나 날씨에 따라 달라지고 주차 시간은 빠져 있어요. ‘약’이 붙은 곳은 도로 경로로 계산해서 5분 단위로 적었어요.</p>
+      <h3>구리가 앉을 자리</h3><p>‘실내 동반’은 본관이나 별채 등 실내에 함께 들어갈 수 있다고 안내된 곳이에요. 실내 자리가 확실하지 않으면 ‘전화 확인’을 붙였어요. ‘야외 한정’은 테라스, 정원, 온실, 산책로만 가능한 곳이에요. 2026년 12월 25일에 확인한 매장 안내와 방문 후기를 바탕으로 정리했어요. 규정이나 영업시간은 바뀔 수 있어요.</p>
       <h3>둘이 고르는 방법</h3><p>하트로 찜하면 이 브라우저에 저장돼요. ‘찜한 곳’을 열고 공유하면 선택한 목록을 링크로 보낼 수 있어요. 상대방의 찜 목록은 그대로예요.</p>
     </div>
   </dialog>

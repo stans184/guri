@@ -1,7 +1,7 @@
-import { places } from './places.js';
-import { photos } from './photos.js';
+import { places } from './places.js?v=5';
+import { photos } from './photos.js?v=5';
 import { landscape, panorama } from './scenes.js';
-import { bindMapLinks, cancelMapFallback } from './naver.js';
+import { bindMapLinks, cancelMapFallback } from './naver.js?v=5';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -16,6 +16,7 @@ const glyph = {
   search:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM16 16l5 5',filter:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
   sort:'M7 20V4L3 8m14-4v16l4-4',down:'m6 9 6 6 6-6', up:'M12 20V4m-6 6 6-6 6 6',
   close:'M5 5l14 14M5 19 19 5', right:'m9 5 7 7-7 7', time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l4 2',
+  home:'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5h4v5', tree:'M12 21v-9m0 4 3-2.5M12 3c-4 0-5.5 2.6-5 5-3 1-3 6 1 6.5h8c4-.5 4-5.5 1-6.5.5-2.4-1-5-5-5Z', camera:'M4 7h3l2-2.5h6L17 7h3v12H4ZM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
   route:'m4 10 17-7-7 17-2-8-8-2Z',copy:'M9 9h11v12H9zM4 15V3h11',check:'m4 12 5 5L20 6'
 };
 function icon(type) {
@@ -25,26 +26,38 @@ function icon(type) {
 $$('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
 $('.panorama').innerHTML = panorama();
 const areaOf = place => place.area.split(' ')[0];
-const label = {in:'실내 동반', room:'실내 지정석', glass:'야외·온실', out:'야외 동반', check:'구역 확인'};
-const inside = p => ['in','room'].includes(p.access);
+const label = {in:'실내 동반', room:'실내 지정석', check:'실내 · 전화 확인', glass:'야외 · 온실', out:'야외만'};
+const zoneOf = p => ['glass','out'].includes(p.access) ? 'out' : 'in';
+const zones = {
+  in:{name:'실내 동반', note:'추운 날에도 안에서 같이 쉴 수 있는 곳이에요. ‘전화 확인’이 붙은 곳은 실내 자리를 먼저 물어보세요.',
+    modes:[['all','전체'],['five','추천 5곳','star'],['near','30분 이내','car'],['빵','베이커리'],['브런치','브런치']]},
+  out:{name:'야외 한정', note:'테라스·정원·산책로만 함께할 수 있어요. 겨울엔 테라스를 닫는 곳도 있으니 출발 전에 전화로 확인해 주세요.',
+    modes:[['all','전체'],['five','추천 5곳','star'],['near','30분 이내','car'],['glass','온실'],['산책','산책']]}
+};
+for (const [key, z] of Object.entries(zones)) z.places = places.filter(p => zoneOf(p) === key);
 const byId = new Map(places.map(p=>[p.id, p]));
-const picks = places.slice(0,5);
+// ?view=five links shared before the indoor/outdoor split keep opening the same five.
+const originalFive = ['1209165075','1990580267','1450712156','1774195386','1682976505'];
 const storageKey = 'guri.weekends.favorites.v1';
 const defaults = {city:'',theme:'',space:'',max:60};
-const groups = [
+// Filter choices follow what is on screen: one zone, or both in saved and shared lists.
+const pool = () => showSaved || shared ? places : zones[zone].places;
+const groups = () => [
   ['max','편도 시간',[[30,'30분 이내'],[45,'45분 이내'],[60,'1시간 이내']]],
-  ['city','지역',[['','전체'], ...Array.from(new Set(places.map(areaOf))).sort().map(k=>[k,k])]],
-  ['space','반려견 동반',[['','전체'],['indoor','실내 가능'],['room','실내 지정석'],['glass','야외·온실'],['out','야외만'],['check','구역 확인']]],
-  ['theme','분위기와 메뉴',[['','전체'],['한옥','한옥'],['물가','물가'],['정원','정원'],['빵','베이커리'],['브런치','브런치']]]
+  ['city','지역',[['','전체'], ...Array.from(new Set(pool().map(areaOf))).sort().map(k=>[k,k])]],
+  ['space','앉는 자리',[['','전체'], ...Object.entries(label).filter(([k])=>pool().some(p=>p.access===k))]],
+  ['theme','분위기와 메뉴',[['','전체'], ...[['한옥','한옥'],['물가','물가'],['정원','정원'],['빵','베이커리'],['브런치','브런치'],['산책','산책']].filter(([k])=>pool().some(p=>p.tags.includes(k)))]]
 ];
-let filters = {...defaults}, draft, mode = 'all', showSaved = false;
+let filters = {...defaults}, draft, zone = 'in', mode = 'all', showSaved = false;
 let favs = new Set(), timer;
 const asIds = data => Array.isArray(data) ? data.filter(id=>byId.has(id)) : [];
 try { favs = new Set(asIds(JSON.parse(localStorage.getItem(storageKey)))); } catch {}
 const params = new URLSearchParams(location.search);
 const sharedIds = new Set(asIds(params.get('list')?.split(',')));
 let shared = sharedIds.size > 0;
-if (!shared && params.get('view') === 'five') mode='five';
+if (!shared && params.get('view') === 'five') { originalFive.forEach(id=>sharedIds.add(id)); shared=true; }
+if (params.get('tab') === 'out') zone='out';
+if (byId.has(location.hash.slice(1))) zone=zoneOf(byId.get(location.hash.slice(1)));
 const sheet = $('#sheet'), filterPanel = $('#filters'), cards = $('#cards');
 
 function hint(message) {
@@ -69,10 +82,17 @@ function changeFav(id) {
 function matches(p, f) {
   if (showSaved && !favs.has(p.id)) return false;
   if (shared && !sharedIds.has(p.id)) return false;
-  if (mode==='five' && !picks.includes(p) || mode==='near' && p.minutes > 30 || mode==='inside' && !inside(p)) return false;
+  if (!showSaved && !shared) {
+    if (zoneOf(p) !== zone) return false;
+    if (mode==='five' ? !zones[zone].places.slice(0,5).includes(p) : mode==='near' ? p.minutes > 30 :
+      mode==='glass' ? p.access !== 'glass' : mode!=='all' && !p.tags.includes(mode)) return false;
+  }
   if (p.minutes > f.max || f.city && areaOf(p)!==f.city || f.theme && !p.tags.includes(f.theme)) return false;
-  if (f.space && !(f.space==='indoor'?inside(p):p.access===f.space)) return false;
-  const haystack = [p.name,p.category,p.area,p.address,p.tags.join(' '),p.description,p.tip,p.policy,label[p.access]].join(' ').toLowerCase();
+  if (f.space && p.access!==f.space) return false;
+  return found(p);
+}
+function found(p) {
+  const haystack = [p.name,p.category,p.area,p.address,p.tags.join(' '),p.description,p.tip,p.policy,label[p.access],zones[zoneOf(p)].name].join(' ').toLowerCase();
   return $('#query').value.trim().toLowerCase().split(/\s+/).every(w=>haystack.includes(w));
 }
 function selection(f=filters) {
@@ -87,10 +107,12 @@ function selection(f=filters) {
 }
 
 const favButton = p => `<button class="like" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${p.name} 찜하기">${icon('heart')}</button>`;
-const travel = p => `<span class="duration">${icon('car')} ${p.minutes}분</span>`;
+const travel = p => `<span class="duration">${icon('car')} ${p.est?'약 ':''}${p.minutes}분</span>`;
 const badge = p => `<span class="badge ${p.access}">${icon('paw')}${label[p.access]}</span>`;
 // The illustration stays underneath, so a missing or broken photo falls back to it.
 const drawing = p => landscape(p.scene).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+// Every place links to its own photos on Naver Map.
+const naverPhotos = p => p.query ? 'https://map.naver.com/p/search/' + encodeURIComponent(p.query) : 'https://m.place.naver.com/place/' + p.id + '/photo';
 const photo = (p, url, n, eager) => `<img class="photo" src="${url}" alt="${p.name} 사진${n ? ' ' + n : ''}" ${eager ? '' : 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer">`;
 function gallery(p) {
   const set = photos[p.id];
@@ -110,7 +132,8 @@ function card(p) {
   const [city, town] = p.area.split(' ');
   const name = p.name.replace(' 롯데프리미엄아울렛 의왕점',' 의왕점').replace(' 시흥거북섬웨이브파크점',' 거북섬점');
   return `<article class="card" data-id="${p.id}">
-    <div class="art">${drawing(p)}${photos[p.id] ? photo(p, photos[p.id].urls[0]) : ''}${travel(p)}</div>
+    <div class="art">${drawing(p)}${photos[p.id] ? photo(p, photos[p.id].urls[0]) : ''}${travel(p)}
+      ${photos[p.id] ? '' : `<a class="credit" target="_blank" rel="noopener noreferrer" href="${naverPhotos(p)}">${icon('camera')}네이버 사진 보기</a>`}</div>
     <div class="text">
       <div class="location">${city} · ${town}<span></span>${p.category}</div>
       <h3><button class="place" data-open="${p.id}" aria-haspopup="dialog">${name}${icon('right')}</button></h3>
@@ -121,58 +144,76 @@ function card(p) {
   </article>`;
 }
 function render(){
-  const list=selection(), picked=groups.filter(([key])=>filters[key]!==defaults[key]);
+  const both=showSaved||shared, list=selection(), picked=groups().filter(([key])=>filters[key]!==defaults[key]);
   $('#favCount').textContent=favs.size;
   $('#saved').setAttribute('aria-pressed',String(showSaved));
   $('#filterN').hidden=!picked.length;
   $('#filterN').textContent=picked.length;
-  $$('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
+  $$('[data-zone]').forEach(el=>el.setAttribute('aria-pressed',String(!both && el.dataset.zone===zone)));
+  $('#modes').hidden=$('#note').hidden=both;
+  $('#note').textContent=zones[zone].note;
+  $('#modes').innerHTML=zones[zone].modes.map(([key,text,glyphName])=>'<button data-mode="'+key+'" aria-pressed="'+(key===mode)+'">'+(glyphName?icon(glyphName):'')+text+'</button>').join('');
   $('#active').innerHTML = (shared?'<button data-clear="shared">공유받은 목록 '+icon('close')+'</button>':'')+
     (showSaved?'<button data-clear="saved">이 기기에 찜한 곳 '+icon('close')+'</button>':'')+
     picked.map(([key,,opts])=>'<button data-clear="'+key+'">'+opts.find(([v])=>filters[key]===v)[1]+icon('close')+'</button>').join('');
-  $('#count').innerHTML=(showSaved?'찜한 장소':shared?'공유받은 장소':'드라이브 장소')+' <em>'+list.length+'</em>';
+  $('#count').innerHTML=(showSaved?'찜한 장소':shared?'공유받은 장소':zones[zone].name)+' <em>'+list.length+'</em>';
   cards.innerHTML=list.map(card).join('');
   $('#empty').hidden=!!list.length;
   if (!list.length){
     const noFav=showSaved&&!favs.size;
     $('#empty h2').textContent=noFav?'아직 찜한 곳이 없어요.':'조건에 맞는 곳이 없어요.';
-    $('#empty p').textContent=noFav?'마음에 드는 장소에 하트를 눌러 보세요.':'다른 검색어나 더 넓은 범위를 선택해 보세요.';
+    // A search that only matches the other tab should say so.
+    const other=zone==='in'?'out':'in';
+    const elsewhere=!both&&$('#query').value.trim()?zones[other].places.filter(found).length:0;
+    $('#empty p').textContent=noFav?'마음에 드는 장소에 하트를 눌러 보세요.':elsewhere?zones[other].name+' 탭에는 '+elsewhere+'곳 있어요.':'다른 검색어나 더 넓은 범위를 선택해 보세요.';
+    $('#reset').textContent=elsewhere?zones[other].name+' 탭에서 보기':zones[zone].name+' 전체 보기';
+    $('#reset').dataset.zoneTo=elsewhere?other:'';
   }
 }
 function baseURL() {return new URL(location.pathname, location.origin);}
+function tabURL() {
+  const url=baseURL();
+  if(zone==='out') url.searchParams.set('tab','out');
+  return url;
+}
+function openZone(next) {
+  const both=showSaved||shared;
+  zone=next; showSaved=shared=false;
+  mode='all'; filters={...defaults};
+  if(both) $('#query').value='';
+  history.replaceState(null,'',tabURL()); render();
+}
 function reset(saved=false) {
   showSaved=saved;
   shared=false;
   mode='all'; filters={...defaults};
   $('#query').value=''; $('#order').value='pick';
-  history.replaceState(null,'',baseURL()); render();
+  history.replaceState(null,'',tabURL()); render();
 }
-$('#reset').onclick=()=>reset();
+$('#reset').onclick=e=>e.currentTarget.dataset.zoneTo?openZone(e.currentTarget.dataset.zoneTo):reset();
 $('#query').oninput=()=>render();
 $('#order').onchange=()=>render();
 $('#saved').onclick=()=>{
   reset(!showSaved);
   window.scrollTo(0,0);
 };
-$$('[data-mode]').forEach(el=>el.onclick=()=>{
-  mode=el.dataset.mode;
-  if(!shared && !showSaved) {
-    const url=baseURL();
-    if(mode==='five') url.searchParams.set('view','five');
-    history.replaceState(null,'',url);
-  }
+$$('[data-zone]').forEach(el=>el.onclick=()=>openZone(el.dataset.zone));
+$('#modes').onclick=e=>{
+  const next=e.target.closest('[data-mode]')?.dataset.mode;
+  if(!next) return;
+  mode=next;
   render();
-});
+};
 $('#active').onclick=e=>{
   const k=e.target.closest('[data-clear]')?.dataset.clear;
   if (k==='saved') showSaved=false;
-  else if (k==='shared'){shared=false;history.replaceState(null,'',baseURL());}
+  else if (k==='shared'){shared=false;history.replaceState(null,'',tabURL());}
   else if(k) filters[k]=defaults[k];
   render();
 };
 
 function drawFilter(){
-  $('#filterBody').innerHTML=groups.map(([k,title,choices])=>`<fieldset><legend>${title}</legend>
+  $('#filterBody').innerHTML=groups().map(([k,title,choices])=>`<fieldset><legend>${title}</legend>
     ${choices.map(([v,text])=>`<button data-key="${k}" data-value="${v}" aria-pressed="${draft[k]===v}">${text}</button>`).join('')}
   </fieldset>`).join('');
   $('#apply').textContent=selection(draft).length+'곳 보기';
@@ -193,7 +234,6 @@ $('#basis').onclick=()=>$('#info').showModal();
 function showDetail(p){
   if (sheet.open) sheet.close();
   document.body.append($('#toast'));
-  const map='https://m.place.naver.com/place/'+p.id;
   sheet.innerHTML=`
     <div class="art">${drawing(p)}${gallery(p)}${travel(p)}
       <button data-dismiss class="round" aria-label="장소 닫기" autofocus>${icon('close')}</button>
@@ -202,6 +242,7 @@ function showDetail(p){
       <div class="location">${p.area}<span></span>${p.category}</div>
       <h2 id="sheetTitle">${p.name}</h2>
       <p>${p.description}</p>
+      <a class="naverPhotos" target="_blank" rel="noopener noreferrer" href="${naverPhotos(p)}">${icon('camera')}네이버 지도에서 사진 더 보기${icon('external')}</a>
       <div class="advice ${p.access}">${badge(p)}<b>${p.tip}</b><p>${p.policy}</p>
         <a target="_blank" rel="noopener noreferrer" href="${p.source}">동반 안내·후기 ${icon('external')}</a>
       </div>
@@ -210,14 +251,14 @@ function showDetail(p){
         <div><dt>주말</dt><dd>${p.hours}</dd></div>
         <div><dt>주차</dt><dd>${p.parking}</dd></div>
         ${p.phone?'<div><dt>전화</dt><dd><a href="tel:'+p.phone+'">'+p.phone+'</a></dd></div>':''}
-        <div><dt>출발</dt><dd>수원 정자3동 행정복지센터<br><small>2026. 12. 26. (토) 10:30 기준 약 ${p.minutes}분</small></dd></div>
+        <div><dt>출발</dt><dd>수원 정자3동 행정복지센터<br><small>${p.est?'도로 경로로 계산한 대략적인 시간':'2026. 12. 26. (토) 10:30 기준'} 약 ${p.minutes}분</small></dd></div>
       </dl>
-      <a class="more" target="_blank" rel="noopener noreferrer" href="${map}">사진·최신 정보 웹에서 보기 ${icon('external')}</a>
     </div>
     <div class="actions">${favButton(p)}
       <button id="one" aria-label="이 장소 공유">${icon('share')}</button>
-      <a data-naver="map" aria-label="네이버 지도에서 ${p.name} 열기">${icon('pin')} 네이버 지도</a>
-      <a data-naver="car" class="primary" aria-label="네이버 지도 자동차 길찾기">${icon('route')} 길찾기</a>
+      ${p.query ? `<a data-naver="search" class="primary" aria-label="네이버 지도에서 ${p.name} 찾기">${icon('route')} 네이버 지도에서 길찾기</a>` :
+      `<a data-naver="map" aria-label="네이버 지도에서 ${p.name} 열기">${icon('pin')} 네이버 지도</a>
+      <a data-naver="car" class="primary" aria-label="네이버 지도 자동차 길찾기">${icon('route')} 길찾기</a>`}
     </div>`;
   bindMapLinks(sheet, p, baseURL().href);
   $('[data-address]').onclick=()=>copy('경기 '+p.address,'주소를 복사했어요.');
@@ -283,10 +324,10 @@ async function share(p){
   else {
     const list=selection();
     if(!list.length) return hint('공유할 장소가 없어요.');
-    if(mode==='five' && list.length===picks.length && list.every((p,i)=>p===picks[i])) {
-      url.searchParams.set('view','five');
-      title+=' · 추천 5곳';
-    } else if(list.length!==places.length || showSaved || shared) {
+    if(!showSaved && !shared && list.length===zones[zone].places.length) {
+      url.searchParams.set('tab',zone);
+      title+=' · '+zones[zone].name+' '+list.length+'곳';
+    } else {
       url.searchParams.set('list',list.map(item=>item.id).join(','));
       title+=' · 같이 볼 '+list.length+'곳';
     }

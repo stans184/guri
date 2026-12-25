@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbfaf6">
+  <title>구리랑 남해 3박 4일 · 삼구리네</title>
+  <meta name="description" content="다랭이마을, 파라다랑스 유채꽃, 독일마을까지. 강아지랑 천천히 도는 남해 3박 4일 일정.">
+  <meta property="og:title" content="구리랑 남해 3박 4일">
+  <meta property="og:description" content="다랭이마을 · 파라다랑스 유채꽃 · 독일마을. 강아지랑 천천히 도는 일정">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://stans184.github.io/guri/trip/namhae/">
+  <meta property="og:image" content="https://stans184.github.io/guri/trip/namhae/cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" href="../../drive/guri.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=1">
+</head>
+<body>
+  <main>
+    <nav class="top" aria-label="페이지 이동"><a href="../">← 여행 일정</a><button id="share">공유</button></nav>
+    <header class="hero">
+      <img src="./hero.svg" alt="" width="1200" height="276">
+      <div><h1>구리랑 남해 <br>3박 4일</h1><p>월요일에 떠나 목요일에 돌아와요</p></div>
+    </header>
+    <ul class="facts">
+      <li><b>광주에서 2시간</b>수원에서는 4시간 20분</li>
+      <li><b>조금만 걸어요</b>계단과 모래밭은 피해서</li>
+      <li><b>숙소는 한 곳</b>3박 내내 짐 안 옮기기</li>
+    </ul>
+    <div class="plan">
+      <div class="days" id="days" role="group" aria-label="날짜 고르기"></div>
+      <section id="day" aria-live="polite"></section>
+    </div>
+
+    <section class="block">
+      <h2>숙소</h2>
+      <div class="stays" id="stays"></div>
+    </section>
+    <section class="block two">
+      <div>
+        <h2>챙길 것</h2>
+        <ul class="pack" id="pack"></ul>
+      </div>
+      <div>
+        <h2>가기 전에</h2>
+        <ul class="notes">
+          <li><b>식당은 전화 먼저.</b> 2026년 3월부터 기준을 갖추고 신고한 음식점만 강아지와 실내에 들어갈 수 있어요. 예전 후기와 다를 수 있어요.</li>
+          <li><b>유채꽃은 3월 말~4월 초.</b> 날씨에 따라 조금씩 달라져요.</li>
+          <li><b>2박 3일이라면</b> 3일차에 점심과 독일마을만 보고 바로 출발하세요.</li>
+          <li><b>화요일은 쉬는 곳이 있어요.</b> 김식당과 원예예술촌이 쉬어서 수요일에 넣었어요.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="block">
+      <h2>참고한 영상</h2>
+      <div class="videos">
+        <a href="https://youtu.be/G1tDvhqmH6k" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/G1tDvhqmH6k/mqdefault.jpg" alt="" referrerpolicy="no-referrer" loading="lazy"><span><b>영상 1</b>하늘벼리와 행복이<br>2박 3일 · 2023년 10월</span></a>
+        <a href="https://youtu.be/1AhdSlEck_4" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/1AhdSlEck_4/mqdefault.jpg" alt="" referrerpolicy="no-referrer" loading="lazy"><span><b>영상 2</b>오늘의 몽<br>2박 3일 · 2026년 5월</span></a>
+      </div>
+    </section>
+    <footer>이동 시간은 도로 경로로 계산한 대략적인 시간이에요. 운영 시간과 동반 규정은 2026년 12월에 찾아본 내용이라 가기 전에 한 번 더 확인해 주세요. 사진은 반려생활과 한국관광공사에 올라온 사진이에요.</footer>
+  </main>
+  <div role="status" id="toast"></div>
+  <script type="module" src="./app.js?v=1"></script>
+</body>
+</html>

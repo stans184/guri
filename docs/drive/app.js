@@ -1,6 +1,6 @@
-import { places } from './places.js?v=8';
-import { photos } from './photos.js?v=8';
-import { landscape, panorama } from './scenes.js?v=2';
+import { places } from './places.js?v=9';
+import { photos } from './photos.js?v=9';
+import { landscape, panorama } from './scenes.js?v=3';
 import { bindMapLinks, cancelMapFallback } from './naver.js?v=5';
 import { ORIGIN_SUWON } from '../shared/config.js';
 import {
@@ -482,10 +482,20 @@ function render() {
     '<button data-mode="' + key + '" aria-pressed="' + (key === mode) + '">' + (glyphName ? icon(glyphName) : '') + text + '</button>'
   ).join('');
 
+  // Long lists also get a row of city shortcuts (same value as the 지역 filter).
+  const byCity = new Map();
+  placesIn(zone).forEach(p => byCity.set(areaOf(p), (byCity.get(areaOf(p)) || 0) + 1));
+  const showCities = !both && zone !== 'visited' && placesIn(zone).length > 30;
+  $('#cities').hidden = !showCities;
+  const scrolled = $('#cities').scrollLeft;
+  $('#cities').innerHTML = !showCities ? '' : [['', '전체 지역', ''], ...[...byCity].sort((a, b) => b[1] - a[1]).map(([name, n]) => [name, name, n])]
+    .map(([value, text, n]) => `<button type="button" data-city="${value}" aria-pressed="${filters.city === value}">${text}${n ? ` <b>${n}</b>` : ''}</button>`).join('');
+  $('#cities').scrollLeft = scrolled;
+
   $('#active').innerHTML =
     (shared ? '<button data-clear="shared">공유받은 목록 ' + icon('close') + '</button>' : '') +
     (showSaved ? '<button data-clear="saved">찜한 곳 보기 ' + icon('close') + '</button>' : '') +
-    picked.map(([key, , opts]) => '<button data-clear="' + key + '">' + opts.find(([v]) => filters[key] === v)[1] + icon('close') + '</button>').join('');
+    picked.filter(([key]) => key !== 'city' || !showCities).map(([key, , opts]) => '<button data-clear="' + key + '">' + opts.find(([v]) => filters[key] === v)[1] + icon('close') + '</button>').join('');
 
   const heading = showSaved
     ? (savedScope === 'mutual' ? '둘 다 찜한 곳 ❤️×2' : savedScope === 'mine' ? `${PROFILES[who].name} 찜한 곳` : savedScope === 'partner' ? `${PROFILES[other].name} 찜한 곳` : '우리 찜한 장소')
@@ -572,6 +582,12 @@ $('#modes').onclick = e => {
   const next = e.target.closest('[data-mode]')?.dataset.mode;
   if (!next) return;
   mode = next;
+  render();
+};
+$('#cities').onclick = e => {
+  const b = e.target.closest('[data-city]');
+  if (!b) return;
+  filters.city = b.dataset.city;
   render();
 };
 $('#active').onclick = e => {

@@ -234,7 +234,8 @@ function stillLife(kind) {
 const feasts={
   grill:['#f3cfa6','#8f5d3b'],rolls:['#d5dfc0','#6f7f4c'],ribs:['#e9c8a4','#7b4a35'],duck:['#f6d9a2','#b0663a'],
   hotpot:['#cfe0dc','#3f7470'],chicken:['#f5dfae','#8a6a34'],eel:['#c9dde0','#476f7d'],clams:['#c6e5ea','#2f7f8d'],
-  taco:['#fbd9a0','#3c8576'],platter:['#efd3b2','#93482f'],hansang:['#dfe3d2','#5e6c58']
+  beef:['#f0d0c0','#5a3a34'],rings:['#e6d3b4','#6b4a5c'],skewer:['#f4d3a0','#9a4a35'],noodle:['#d3e3e6','#3b6472'],
+  katsu:['#f3dfb6','#4f6b50'],pizza:['#f7d6b0','#a8553a'],taco:['#fbd9a0','#3c8576'],platter:['#efd3b2','#93482f'],hansang:['#dfe3d2','#5e6c58']
 };
 function feast(kind){
   const [paper,mat]=feasts[kind];
@@ -249,6 +250,12 @@ function feast(kind){
   const pan=dot(X+3,Y+6,78,'#2a1a1240')+dot(X,Y,78,'#39474a')+dot(X,Y,69,'#56666a');
   const plate=(r=76)=>dot(X+3,Y+6,r,'#2a1a1240')+dot(X,Y,r,milk)+dot(X,Y,r*.84,'#ece5cf');
   if(kind==='grill') a+=embers+bars+repeat(4,j=>slab(X-26+j*17,Y-32+j*21,74,19,-24,'#d98c62','#f6d8bd','#b9603b'))+group(X-38,Y+36,1,oval(0,0,13,10,'#f4ecd4')+oval(0,0,7,5,'#d9c9a0'))+group(X+44,Y-34,1,oval(0,0,12,9,'#f4ecd4')+oval(0,0,6,4,'#d9c9a0'));
+  else if(kind==='beef') a+=embers+bars+repeat(5,j=>group(X+[-30,18,-8,-34,24][j],Y+[-34,-30,2,36,32][j],1,rect(-23,-13,48,30,'#2a1a1255',9)+rect(-24,-16,48,30,'#b83a3a',9)+line('M-16-9q8 8 14 2t16 4M-14 3q10-6 16 2t12 0','#f7d3c8',2.6)+rect(-24,-16,6,30,'#f6e3d2',3),[-18,14,-4,10,-14][j]));
+  else if(kind==='rings') a+=embers+bars+repeat(9,j=>{const r=j?41:0,t=j*.785;return group(X+r*Math.cos(t),Y+r*Math.sin(t),1,dot(1,3,15,'#2a1a1255')+dot(0,0,15,'#d98a4a')+dot(0,0,10,'#f0b877')+dot(0,0,5,'#8a4a24')+line('M-11-5q4-6 11-6','#f8d7a0',2.4),j*40);});
+  else if(kind==='skewer') a+=rect(X-84,Y-54,172,120,'#2a1a1240',12)+rect(X-88,Y-60,172,120,'#39474a',12)+rect(X-79,Y-51,154,102,'#7d2f1c',7)+repeat(12,j=>line('M'+(X-72+j*13)+' '+(Y-51)+'V'+(Y+51),'#c9cfca',2.2))+repeat(5,j=>group(X,Y-38+j*19,1,line('M-74 0H70','#d9b98a',3.2)+repeat(6,k=>rect(-46+k*17,-7,14,14,k%2?'#a5512a':'#8a3d1f',4)+line('M'+(-43+k*17)+' -3h7','#e39a56',2))));
+  else if(kind==='noodle') a+=dot(X+3,Y+6,78,'#2a1a1240')+dot(X,Y,78,'#f7f0dd')+dot(X,Y,68,'#e7d39a')+repeat(9,j=>line('M'+(X-50+j*3)+' '+(Y-22+j*6)+'q26-26 50 0t48-4','#fff6dc',5))+repeat(5,j=>group(X+34*Math.cos(j*1.26+.4),Y+34*Math.sin(j*1.26+.4),1,path('M0 12Q-17 4-14-7-8-16 0-16T14-7Q17 4 0 12Z','#d9b48f','#8f6b4a',2)+oval(0,-3,7,5,'#f8a65c'),j*60))+group(X,Y,1,chives(14,46,'#3f8a54'));
+  else if(kind==='katsu') a+=plate()+group(X-4,Y+8,1,repeat(6,j=>group(-42+j*17,0,1,rect(-8,-26,16,56,'#2a1a1233',6)+rect(-9,-30,16,56,'#c98436',6)+rect(-6,-25,10,46,'#f3dcc0',4)+repeat(4,k=>dot(-8+(k%2)*14,-24+k*14,1.6,'#e9b566')))),-8)+group(X+40,Y-36,1,repeat(14,j=>line('M-16 '+(-9+j*1.4)+'q14-8 32 '+(j%4),'#bfe0a0',2)));
+  else if(kind==='pizza') a+=dot(X+3,Y+6,76,'#2a1a1240')+dot(X,Y,76,'#d9973f')+dot(X,Y,66,'#f7cf6a')+dot(X,Y,62,'#f4b94e')+repeat(9,j=>dot(X+(j?40:0)*Math.cos(j*.785),Y+(j?40:0)*Math.sin(j*.785),10,'#c8432c'))+repeat(9,j=>dot(X+(j?40:0)*Math.cos(j*.785)-3,Y+(j?40:0)*Math.sin(j*.785)-3,2.6,'#e8755a'))+repeat(8,j=>group(X+24*Math.cos(j*.785+.4),Y+24*Math.sin(j*.785+.4),1,path('M-8 0Q0-8 8 0 0 7-8 0Z','#3f8a54'),j*50))+repeat(4,j=>line('M'+(X-76*Math.cos(j*.785)).toFixed(1)+' '+(Y-76*Math.sin(j*.785)).toFixed(1)+'L'+(X+76*Math.cos(j*.785)).toFixed(1)+' '+(Y+76*Math.sin(j*.785)).toFixed(1),'#b8772c',2));
   else if(kind==='rolls') a+=pan+repeat(9,j=>{const r=j?42:0,t=j*.785;return group(X+r*Math.cos(t),Y+r*Math.sin(t),1,dot(1,2,17,'#2a1a1255')+dot(0,0,17,'#f3cbb5')+line('M10 0A10 10 0 1 0 0 10A7 7 0 0 0 5-3A4 4 0 0 0-3-1','#cf6b51',3.4),j*60);});
   else if(kind==='ribs') a+=embers+bars+repeat(3,j=>group(X-6+j*8,Y-36+j*36,1,rect(-47,-10,92,26,'#2a1a1255',8)+rect(-46,-13,88,26,'#a04a26',8)+repeat(5,k=>line('M'+(-34+k*17)+' -9l8 18','#6d2c17',3))+line('M-36-7H30','#e08a4c',2.4)+rect(38,-6,24,11,milk,5),-14+j*8));
   else if(kind==='duck') a+=pan+dot(X,Y,60,'#a83a20')+repeat(16,j=>group(X+46*Math.cos(j*2.2)*((j%4+1)/4),Y+44*Math.sin(j*2.2)*((j%4+1)/4),1,path('M-14-6Q0-14 14-5 12 9-3 9-15 7-14-6Z',j%2?'#d9562f':'#ef7f45','#8d2c15',1.6),j*47))+group(X,Y,1,chives(18,50));

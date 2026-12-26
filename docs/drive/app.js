@@ -1,6 +1,6 @@
-import { places } from './places.js?v=7';
-import { photos } from './photos.js?v=7';
-import { landscape, panorama } from './scenes.js';
+import { places } from './places.js?v=8';
+import { photos } from './photos.js?v=8';
+import { landscape, panorama } from './scenes.js?v=2';
 import { bindMapLinks, cancelMapFallback } from './naver.js?v=5';
 import { ORIGIN_SUWON } from '../shared/config.js';
 import {
@@ -32,6 +32,8 @@ const glyph = {
   route:'m4 10 17-7-7 17-2-8-8-2Z',copy:'M9 9h11v12H9zM4 15V3h11',check:'m4 12 5 5L20 6',
   map:'M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Zm6-2.5v13.5m6-11v13.5',
   list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  cup:'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1.5h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M13 3v2.5',
+  fork:'M7 3v18M4 3v4a3 3 0 0 0 6 0V3M17 21v-7M17 14c-3 0-3-11 0-11s3 11 0 11Z',
   dice:'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm4 3h.01M16 9h.01M12 12h.01M8 15h.01M16 15h.01'
 };
 
@@ -59,9 +61,28 @@ const zones = {
   visited: {
     name: '다녀온 곳',
     note: '‘방문 체크’를 누른 곳이 여기로 모여요. 다녀온 한줄 후기와 또 갈지 스탬프를 남겨 둘 수 있어요.',
-    modes: [['all', '전체'], ['again', '또 갈래 👍'], ['in', '실내'], ['out', '야외']]
+    modes: [['all', '전체'], ['again', '또 갈래 👍'], ['cafe', '카페'], ['meal', '식당'], ['in', '실내'], ['out', '야외']]
   }
 };
+
+// 카페·나들이 and 식당 are separate lists; '다녀온 곳' keeps both together.
+const kinds = {
+  cafe: { name: '카페·나들이', pick: '오늘 어디 갈까?' },
+  meal: { name: '식당', pick: '오늘 뭐 먹을까?' }
+};
+const inKind = (p, k = kind) => k === 'meal' ? Boolean(p.meal) : p.meal !== 'only';
+const kindOf = p => p.meal === 'only' ? 'meal' : 'cafe';
+const mealZones = {
+  in: {
+    note: '식당은 예방접종을 확인하는 곳이 많아요. 접종 증명과 리드줄을 챙기고, 동반 자리가 있는지 전화로 먼저 물어보세요.',
+    modes: [['all', '전체'], ['five', '추천 5곳', 'star'], ['near', '30분 이내', 'car'], ['고기', '고기'], ['한식', '한식'], ['양식', '양식']]
+  },
+  out: {
+    note: '텐트나 테라스 자리에서만 함께 먹을 수 있어요. 겨울엔 난방이 되는지, 문을 여는지 전화로 먼저 확인해 주세요.',
+    modes: [['all', '전체'], ['near', '30분 이내', 'car'], ['고기', '바비큐'], ['한식', '한식']]
+  }
+};
+const view = () => kind === 'meal' && mealZones[zone] || zones[zone];
 
 // Practical Guri filters (derived accurately from each place's pet policy & hours)
 function requiresCarrier(p) {
@@ -76,7 +97,8 @@ function needsBelt(p) {
 function parseHoursRange(segment) {
   const m = segment.match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
   if (!m) return null;
-  return [Number(m[1]) * 60 + Number(m[2]), Number(m[3]) * 60 + Number(m[4])];
+  const from = Number(m[1]) * 60 + Number(m[2]), to = Number(m[3]) * 60 + Number(m[4]);
+  return [from, to <= from ? to + 1440 : to];
 }
 function weekendSchedule(p) {
   const h = p.hours || '';
@@ -123,10 +145,14 @@ function openBadgeHTML(p) {
 
 const byId = new Map(places.map(p => [p.id, p]));
 const originalFive = ['1209165075', '1990580267', '1450712156', '1774195386', '1682976505'];
-const defaults = { city: '', theme: '', space: '', max: 60, gear: '', open: '' };
+const defaults = { city: '', theme: '', space: '', max: 60, gear: '', open: '', reg: '' };
 
 const homeOf = p => isVisited(p.id) ? 'visited' : zoneOf(p);
-const placesIn = key => places.filter(p => homeOf(p) === key);
+// Restaurants come first in the 식당 list, then the cafés that also serve meals.
+const listed = k => k === 'meal'
+  ? [...places.filter(p => p.meal === 'only'), ...places.filter(p => p.meal === 'also')]
+  : places.filter(p => inKind(p, k));
+const placesIn = (key, k = kind) => (key === 'visited' ? places : listed(k)).filter(p => homeOf(p) === key);
 const pool = () => showSaved || shared ? places : placesIn(zone);
 
 const groups = () => [
@@ -145,10 +171,11 @@ const groups = () => [
     ['sun', '일요일 영업'],
     ['now', '지금 영업 중']
   ]],
-  ['theme', '분위기와 메뉴', [['', '전체'], ...[['한옥', '한옥'], ['물가', '물가'], ['정원', '정원'], ['빵', '베이커리'], ['브런치', '브런치'], ['산책', '산책']].filter(([k]) => pool().some(p => p.tags.includes(k)))]]
+  ['theme', '분위기와 메뉴', [['', '전체'], ...[['한옥', '한옥'], ['물가', '물가'], ['정원', '정원'], ['빵', '베이커리'], ['브런치', '브런치'], ['고기', '고기'], ['한식', '한식'], ['양식', '양식'], ['해산물', '해산물'], ['산책', '산책']].filter(([k]) => pool().some(p => p.tags.includes(k)))]],
+  ...(pool().some(p => p.reg) ? [['reg', '반려동물 동반 식당 등록', [['', '전체'], ['yes', '식약처 등록 확인']]]] : [])
 ];
 
-let filters = { ...defaults }, draft, zone = 'in', mode = 'all', showSaved = false, savedScope = 'all';
+let filters = { ...defaults }, draft, kind = 'cafe', zone = 'in', mode = 'all', showSaved = false, savedScope = 'all';
 let viewMode = 'list', timer, currentSheetId = null;
 let leafletMap = null, markerLayer = null;
 
@@ -160,11 +187,16 @@ let shared = sharedIds.size > 0;
 if (!shared && params.get('view') === 'five') { originalFive.forEach(id => sharedIds.add(id)); shared = true; }
 if (receivedVisited.length) zone = 'visited';
 else if (Object.hasOwn(zones, params.get('tab'))) zone = params.get('tab');
+if (params.get('kind') === 'meal') kind = 'meal';
 if (params.get('saved') === 'mutual') { showSaved = true; savedScope = 'mutual'; }
 else if (params.get('saved') === '1') { showSaved = true; savedScope = 'all'; }
 if (params.get('city')) filters.city = params.get('city');
 if (params.get('viewMode') === 'map') viewMode = 'map';
-if (byId.has(location.hash.slice(1))) zone = homeOf(byId.get(location.hash.slice(1)));
+if (byId.has(location.hash.slice(1))) {
+  const linked = byId.get(location.hash.slice(1));
+  zone = homeOf(linked);
+  if (!inKind(linked)) kind = kindOf(linked);
+}
 
 const sheet = $('#sheet'), filterPanel = $('#filters'), cards = $('#cards');
 
@@ -232,16 +264,18 @@ function matches(p, f) {
   if (showSaved && !matchesSavedScope(p)) return false;
   if (shared && !sharedIds.has(p.id)) return false;
   if (!showSaved && !shared) {
-    if (homeOf(p) !== zone) return false;
+    if (homeOf(p) !== zone || (zone !== 'visited' && !inKind(p))) return false;
     if (mode === 'five' ? !placesIn(zone).slice(0, 5).includes(p)
       : mode === 'near' ? p.minutes > 30
       : mode === 'again' ? getVisitRecord(p.id)?.again !== 'yes'
       : zones[mode] ? zoneOf(p) !== mode
+      : kinds[mode] ? !inKind(p, mode)
       : mode === 'glass' ? p.access !== 'glass'
       : mode !== 'all' && !p.tags.includes(mode)) return false;
   }
   if (p.minutes > f.max || (f.city && areaOf(p) !== f.city) || (f.theme && !p.tags.includes(f.theme))) return false;
   if (f.space && p.access !== f.space) return false;
+  if (f.reg && !p.reg) return false;
   if (f.gear === 'leash' && requiresCarrier(p)) return false;
   if (f.gear === 'carrier' && !requiresCarrier(p)) return false;
   if (f.gear === 'belt' && !needsBelt(p)) return false;
@@ -253,13 +287,14 @@ function found(p) {
   const rec = getVisitRecord(p.id);
   const haystack = [
     p.name, p.category, p.area, p.address, p.tags.join(' '), p.description, p.tip, p.policy,
-    label[p.access], zones[zoneOf(p)].name, zones[homeOf(p)].name, rec?.memo || ''
+    label[p.access], zones[zoneOf(p)].name, zones[homeOf(p)].name, p.meal ? '식당 밥집' : '', inKind(p, 'cafe') ? '카페' : '', p.reg ? '식약처 등록' : '', rec?.memo || ''
   ].join(' ').toLowerCase();
   return $('#query').value.trim().toLowerCase().split(/\s+/).every(w => haystack.includes(w));
 }
 
 function selection(f = filters) {
-  const results = places.filter(p => matches(p, f)), sort = $('#order').value;
+  const both = showSaved || shared || zone === 'visited';
+  const results = (both ? places : listed(kind)).filter(p => matches(p, f)), sort = $('#order').value;
   if (sort === 'time') results.sort((a, b) => a.minutes - b.minutes);
   if (sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   if (sort === 'pick' && showSaved) {
@@ -281,6 +316,7 @@ const visitText = on => icon(on ? 'done' : 'circle') + (on ? '다녀왔어요' :
 const visitButton = p => `<button class="visit" data-visit="${p.id}" aria-pressed="${isVisited(p.id)}" aria-label="${p.name} 방문 체크">${visitText(isVisited(p.id))}</button>`;
 const travel = p => `<span class="duration">${icon('car')} ${p.est ? '약 ' : ''}${p.minutes}분</span>`;
 const badge = p => `<span class="badge ${p.access}">${icon('paw')}${label[p.access]}</span>`;
+const regTag = p => p.reg ? '<span class="reg">식약처 등록</span>' : '';
 const drawing = p => landscape(p.scene).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
 const naverPhotos = p => p.query ? 'https://map.naver.com/p/search/' + encodeURIComponent(p.query) : 'https://m.place.naver.com/place/' + p.id + '/photo';
 const naverChip = p => `<a class="credit" target="_blank" rel="noopener noreferrer" href="${naverPhotos(p)}">${icon('camera')}네이버 사진 보기</a>`;
@@ -340,7 +376,7 @@ function card(p) {
       <h3><button class="place" data-open="${p.id}" aria-haspopup="dialog">${name}${icon('right')}</button></h3>
       <p>${p.description}</p>
       ${reviewCardHTML(p)}
-      <div class="pet">${badge(p)}<span>${p.tip}</span></div>
+      <div class="pet">${badge(p)}${regTag(p)}<span>${p.tip}</span></div>
     </div>
     ${visitButton(p)}${coupleFavBadgeHTML(p)}${favButton(p)}
   </article>`;
@@ -411,6 +447,8 @@ async function renderMap(list) {
   }
 }
 
+const headingOf = (k, z) => z !== 'visited' && k === 'meal' ? (z === 'in' ? '실내 식당' : '야외 식당') : zones[z].name;
+
 function render() {
   const both = showSaved || shared, list = selection();
   const picked = groups().filter(([key]) => filters[key] !== defaults[key]);
@@ -423,11 +461,13 @@ function render() {
   $('#filterN').hidden = !picked.length;
   $('#filterN').textContent = picked.length;
   $$('[data-zone]').forEach(el => el.setAttribute('aria-pressed', String(!both && el.dataset.zone === zone)));
+  $$('[data-kind]').forEach(el => el.setAttribute('aria-pressed', String(!both && zone !== 'visited' && el.dataset.kind === kind)));
+  $('#rouletteText').textContent = $('#rouletteTitle').textContent = kinds[both || zone === 'visited' ? 'cafe' : kind].pick;
   $$('[data-count]').forEach(el => { el.textContent = placesIn(el.dataset.count).length; });
   $('#modes').hidden = $('#note').hidden = both;
   $('#savedTabs').hidden = !showSaved;
   $('#send').hidden = both || zone !== 'visited' || !getVisitedMap().size;
-  $('#note').textContent = zones[zone].note;
+  $('#note').textContent = view().note;
 
   if (showSaved) {
     $('#savedTabs').innerHTML = [
@@ -438,7 +478,7 @@ function render() {
     ].map(([k, txt, isMatch]) => `<button type="button" class="${isMatch ? 'matchTab' : ''}" data-saved-scope="${k}" aria-pressed="${savedScope === k}">${txt}</button>`).join('');
   }
 
-  $('#modes').innerHTML = zones[zone].modes.map(([key, text, glyphName]) =>
+  $('#modes').innerHTML = view().modes.map(([key, text, glyphName]) =>
     '<button data-mode="' + key + '" aria-pressed="' + (key === mode) + '">' + (glyphName ? icon(glyphName) : '') + text + '</button>'
   ).join('');
 
@@ -449,7 +489,7 @@ function render() {
 
   const heading = showSaved
     ? (savedScope === 'mutual' ? '둘 다 찜한 곳 ❤️×2' : savedScope === 'mine' ? `${PROFILES[who].name} 찜한 곳` : savedScope === 'partner' ? `${PROFILES[other].name} 찜한 곳` : '우리 찜한 장소')
-    : shared ? '공유받은 장소' : zones[zone].name;
+    : shared ? '공유받은 장소' : headingOf(kind, zone);
   $('#count').innerHTML = heading + ' <em>' + list.length + '</em>';
 
   $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === viewMode)));
@@ -468,29 +508,35 @@ function render() {
       : noVisit ? '아직 다녀온 곳이 없어요.'
       : allDone ? '여기는 모두 다녀왔어요!'
       : '조건에 맞는 곳이 없어요.';
-    const matched = key => placesIn(key).filter(found).length;
-    const otherZone = noVisit ? 'in' : allDone ? 'visited' : both || !$('#query').value.trim() ? '' : Object.keys(zones).find(key => key !== zone && matched(key)) || '';
-    const elsewhere = otherZone && !noVisit && !allDone ? matched(otherZone) : 0;
+    const matched = ([k, z]) => placesIn(z, k).filter(found).length;
+    // Look in the same kind first, then the other kind, then the visited list.
+    const spots = [kind, kind === 'meal' ? 'cafe' : 'meal'].flatMap(k => [[k, 'in'], [k, 'out']]).concat([[kind, 'visited']])
+      .filter(([k, z]) => z !== zone || (z !== 'visited' && k !== kind));
+    const spot = noVisit ? [kind, 'in'] : allDone ? [kind, 'visited'] : both || !$('#query').value.trim() ? null : spots.find(matched) || null;
+    const elsewhere = spot && !noVisit && !allDone ? matched(spot) : 0;
+    const otherName = spot && (spot[0] !== kind && spot[1] !== 'visited' ? `${kinds[spot[0]].name} · ${zones[spot[1]].name}` : headingOf(...spot));
     $('#empty p').textContent = noMutual ? '남편·아내 각자 하트를 누르고 동기화하면 겹치는 곳이 여기에 모여요.'
       : noFav ? '마음에 드는 장소에 하트를 눌러 보세요.'
       : noVisit ? '카드에 있는 ‘방문 체크’를 누르면 여기로 옮겨져요.'
       : allDone ? '‘다녀온 곳’에서 후기와 함께 다시 볼 수 있어요.'
-      : elsewhere ? zones[otherZone].name + ' 탭에는 ' + elsewhere + '곳 있어요.'
+      : elsewhere ? '‘' + otherName + '’에는 ' + elsewhere + '곳 있어요.'
       : '다른 검색어나 더 넓은 범위를 선택해 보세요.';
-    $('#reset').textContent = otherZone ? zones[otherZone].name + ' 보기' : zones[zone].name + ' 전체 보기';
-    $('#reset').dataset.zoneTo = otherZone;
+    $('#reset').textContent = spot ? otherName + ' 보기' : headingOf(kind, zone) + ' 전체 보기';
+    $('#reset').dataset.kindTo = spot?.[0] || '';
+    $('#reset').dataset.zoneTo = spot?.[1] || '';
   }
 }
 
 function baseURL() { return new URL(location.pathname, location.origin); }
 function tabURL() {
   const url = baseURL();
+  if (kind === 'meal' && zone !== 'visited') url.searchParams.set('kind', 'meal');
   if (zone !== 'in') url.searchParams.set('tab', zone);
   return url;
 }
-function openZone(next) {
+function openZone(next, nextKind = kind) {
   const both = showSaved || shared;
-  zone = next; showSaved = shared = false;
+  zone = next; kind = nextKind; showSaved = shared = false;
   mode = 'all'; filters = { ...defaults };
   if (both) $('#query').value = '';
   history.replaceState(null, '', tabURL());
@@ -505,7 +551,7 @@ function reset(saved = false) {
   render();
 }
 
-$('#reset').onclick = e => e.currentTarget.dataset.zoneTo ? openZone(e.currentTarget.dataset.zoneTo) : reset();
+$('#reset').onclick = e => e.currentTarget.dataset.zoneTo ? openZone(e.currentTarget.dataset.zoneTo, e.currentTarget.dataset.kindTo || kind) : reset();
 $('#query').oninput = () => render();
 $('#order').onchange = () => render();
 $('#saved').onclick = () => {
@@ -514,6 +560,7 @@ $('#saved').onclick = () => {
   window.scrollTo(0, 0);
 };
 $$('[data-zone]').forEach(el => el.onclick = () => openZone(el.dataset.zone));
+$$('[data-kind]').forEach(el => el.onclick = () => openZone(zone === 'visited' ? 'in' : zone, el.dataset.kind));
 $('#send').onclick = () => share();
 $('#savedTabs').onclick = e => {
   const scope = e.target.closest('[data-saved-scope]')?.dataset.savedScope;
@@ -570,7 +617,8 @@ function drawRoulette() {
     ['out', '야외만'],
     ['mutual', '둘 다 찜 ❤️×2']
   ];
-  let candidates = places.filter(p => {
+  const everything = showSaved || shared || zone === 'visited' || rouletteCond === 'mutual';
+  let candidates = places.filter(p => everything || inKind(p)).filter(p => {
     if (rouletteCond === 'unvisited') return !isVisited(p.id);
     if (rouletteCond === 'near') return !isVisited(p.id) && p.minutes <= 30;
     if (rouletteCond === 'in') return !isVisited(p.id) && zoneOf(p) === 'in';
@@ -658,12 +706,12 @@ function openReviewModal(id) {
 function nearbyPlaces(p) {
   const origin = coordsOf(p);
   if (!origin) return [];
-  const isWalk = p.tags.includes('산책');
+  const typeOf = x => x.tags.includes('산책') ? 'walk' : kindOf(x);
   return places
     .filter(other => other.id !== p.id)
     .map(other => {
       const km = haversineKm(origin, coordsOf(other));
-      const complementary = isWalk ? !other.tags.includes('산책') : other.tags.includes('산책');
+      const complementary = typeOf(other) !== typeOf(p);
       return { place: other, km, complementary };
     })
     .filter(x => x.km <= 7.5)
@@ -699,8 +747,9 @@ function showDetail(p) {
           ${yt ? `<a href="${escapeHTML(yt)}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:800;color:#c22a1e">구리 유튜브 영상 보기 ▶</a>` : ''}
         </div>
       ` : ''}
-      <div class="advice ${p.access}">${badge(p)}<b>${p.tip}</b><p>${p.policy}</p>
-        <a target="_blank" rel="noopener noreferrer" href="${p.source}">동반 안내·후기 ${icon('external')}</a>
+      <div class="advice ${p.access}">${badge(p)}${regTag(p)}<b>${p.tip}</b><p>${p.policy}</p>
+        ${p.reg ? `<p class="regNote">2026년 12월 26일에 식약처 ‘반려동물 동반 가능 업소’ 목록에서 확인했어요.</p>` : ''}
+        <a target="_blank" rel="noopener noreferrer" href="${p.source}">${p.source.includes('foodsafetykorea') ? '식약처 등록 목록' : '동반 안내·후기'} ${icon('external')}</a>
       </div>
       <dl>
         <div><dt>주소</dt><dd><button data-address aria-label="주소 복사">${p.address} ${icon('copy')}</button></dd></div>
@@ -815,8 +864,9 @@ async function share(p) {
       url.searchParams.set('visited', list.map(item => item.id).join(','));
       title = '구리랑 다녀온 곳 ' + list.length + '곳';
     } else if (!showSaved && !shared && list.length === placesIn(zone).length) {
+      if (kind === 'meal') url.searchParams.set('kind', 'meal');
       url.searchParams.set('tab', zone);
-      title += ' · ' + zones[zone].name + ' ' + list.length + '곳';
+      title += ' · ' + headingOf(kind, zone) + ' ' + list.length + '곳';
     } else {
       url.searchParams.set('list', list.map(item => item.id).join(','));
       title += ' · 같이 볼 ' + list.length + '곳';

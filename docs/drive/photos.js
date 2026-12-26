@@ -4,6 +4,8 @@
 const base = 'https://files.ban-life.com/store/';
 const listing = id => 'https://ban-life.com/store/view?id=' + id + '&type=s';
 const entry = (id, ...files) => ({credit:'반려생활', link:listing(id), urls:files.map(f => base + f)});
+// Photos from a 반려생활 visit story (not a listing).
+const story = (id, ...files) => ({credit:'반려생활', link:'https://ban-life.com/content/' + id, urls:files.map(f => 'https://files.ban-life.com/content/' + f)});
 // Freely licensed photos of parks and landmarks from Wikimedia Commons, as 'hash path/file name'.
 const commons = (credit, ...files) => ({credit,
   link:'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(files[0].split('/')[2]),
@@ -214,5 +216,66 @@ export const photos = {
     '8/8d/만석거.jpg'),
   // 용주사
   'yongjusa': commons('한국불교문화사업단 · CC BY-SA 4.0',
-    'a/ae/용주사1.JPG')
+    'a/ae/용주사1.JPG'),
+  // --- 식당 ---
+  // 달마시안 스타필드 수원점
+  'dalmatian-starfield': story(12170,
+    '2024/02/body_1706970234.jpg',
+    '2024/02/body_1706969881.jpg'),
+  // 몽상가옥
+  'mongsang-gaok': story(17243,
+    '2026/08/body_1787925994.JPEG',
+    '2026/08/body_1787925972.JPEG',
+    '2026/08/body_1787925961.JPEG',
+    '2026/08/body_1787925982.JPEG',
+    '2026/08/body_1787925910.JPEG'),
+  // 삼학도 광교점
+  'samhakdo-gwanggyo': story(17280,
+    '2026/09/body_1789992828.jpg',
+    '2026/09/body_1789913850.jpg',
+    '2026/09/body_1789911530.jpg',
+    '2026/09/body_1789913971.jpg',
+    '2026/09/body_1789910989.jpg'),
+  // 마담마담
+  'madam-madam': story(9032,
+    '2023/01/body_1674639812.jpeg',
+    '2023/01/body_1674639841.jpeg',
+    '2023/01/body_1674639763.jpeg',
+    '2023/01/body_1674639775.jpeg',
+    '2023/01/body_1674639861.jpeg'),
+  // 계미굴 행궁점
+  'gyemigul': entry(22875,
+    '2023/05/228755bf36d48d-88a3-46cd-a7d2-2fbc52d4d176.jpg',
+    '2023/05/22875627679f72-8049-499c-a99c-c887fde34112.jpg',
+    '2023/05/22875762ae8ea3-295b-4113-b883-c8e1cd091d84.jpg',
+    '2023/05/228758a37767be-43a5-4480-87f1-9af45206e0cf.jpg',
+    '2023/05/2287591e2201d7-1569-4e76-a83f-8c16411f3046.jpg'),
+  // 오이도조개92
+  'oido-jogae92': entry(25367,
+    '2026/09/2536710c9a20b8-6247-4047-b313-514e84e813dc.png',
+    '2024/02/2536719c6d0b3b-c79f-43f4-9b90-bb50b99aebef.jpg',
+    '2024/02/25367203261a7d-d62d-48a7-8517-3b68cbd38347.jpg',
+    '2024/02/253673f49c37ff-2f31-463c-8874-b523ae8be2fd.jpg',
+    '2024/02/25367477b75b65-c08a-44bf-88a6-9beb94062b15.jpg'),
+  // 유포리 바베큐장
+  'yupori-bbq': entry(31198,
+    '2026/02/3119818e2dac76-8f6b-41b4-956a-bb5372bad212.jpeg',
+    '2026/02/3119823c437d60-0677-4b20-81e3-d113f77cbb05.jpeg',
+    '2026/02/311983dde953f7-eb25-468f-9b9b-356be6c14a8d.jpeg',
+    '2026/02/311984fc4c11ca-2413-485f-91f7-a77b583c05ec.jpeg',
+    '2026/02/31198550abfd88-fbae-4ad3-abe3-7828fd18c7d7.jpeg'),
+  // 고고캠
+  'gogocamp': entry(28363,
+    '2025/11/28363137c7a010-c572-437a-8d56-8a46fa19845e.jpg',
+    '2024/12/2836312f46468e-4e38-4469-a048-bf9eb08be36d.jpg',
+    '2025/11/2836339242266e-8e4f-4929-8678-9baf35ae93fa.jpg',
+    '2024/12/2836349b664725-b3e9-4451-9733-e0c83110a0c9.jpg',
+    '2024/12/283632fa0bac79-9f69-4d66-905e-fdd810d8ddab.jpg'),
+  // 묵리숲
+  'mukri-forest': entry(27043,
+    '2025/07/2704312498b0f2-e6d1-413d-961d-b3e953536937.jpg',
+    '2025/07/27043239f574f0-2748-4d1c-90ef-13bdde4ea4b0.jpg',
+    '2025/07/270433db4992b5-d635-483b-86ce-4dc3b5bf5c90.jpg',
+    '2025/07/2704346b49c706-c033-463a-aa29-90ed28069012.jpg',
+    '2025/07/270435a9d505d4-f7e6-4cea-9479-702b31ec88bb.jpg')
 };

@@ -6,22 +6,22 @@
   <meta name="theme-color" content="#fbfaf6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="삼구리네">
-  <meta name="description" content="수원 정자3동에서 한 시간 안에 갈 수 있는 반려견 동반 나들이. 실내 동반 20곳과 야외 한정 20곳을 나눠 담았어요.">
+  <meta name="description" content="수원 정자3동에서 한 시간 안에 갈 수 있는 반려견 동반 카페, 산책로, 식당. 실내 동반과 야외 한정을 나눠 담았어요.">
   <meta property="og:title" content="구리랑 주말 드라이브">
-  <meta property="og:description" content="실내 동반 20곳, 야외 한정 20곳. 이번 주말엔 어디 갈까?">
+  <meta property="og:description" content="반려견 동반 카페와 식당 61곳. 이번 주말엔 어디 갈까?">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:image" content="https://stans184.github.io/guri/drive/weekend.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="호숫가로 드라이브를 떠나는 구리">
-  <title>구리랑 주말 드라이브 · 수원 출발 40곳</title>
+  <title>구리랑 주말 드라이브 · 수원 출발 61곳</title>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="./guri.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../home/apple-touch-icon.png">
   <link rel="stylesheet" href="../shared/couple-ui.css?v=2">
-  <link rel="stylesheet" href="./style.css?v=10">
-  <script type="module" src="./app.js?v=9"></script>
+  <link rel="stylesheet" href="./style.css?v=11">
+  <script type="module" src="./app.js?v=10"></script>
 </head>
 <body>
   <header class="wrap top">
@@ -52,8 +52,12 @@
     <section class="weather" id="weatherBar" hidden aria-label="이번 주말 수원 날씨"></section>
 
     <section class="finder" aria-label="장소 찾기">
+      <div class="kinds" role="group" aria-label="카페와 식당 나눠 보기">
+        <button data-kind="cafe" aria-pressed="true"><i data-icon="cup"></i>카페·나들이</button>
+        <button data-kind="meal" aria-pressed="false"><i data-icon="fork"></i>식당</button>
+      </div>
       <div class="zones" role="group" aria-label="실내, 야외, 다녀온 곳 나눠 보기">
-        <button data-zone="in" aria-pressed="true"><i data-icon="home"></i><span>실내 동반<small>겨울·비 추천</small></span><b data-count="in">20</b></button>
+        <button data-zone="in" aria-pressed="true"><i data-icon="home"></i><span>실내 동반<small>겨울·비 추천</small></span><b data-count="in">19</b></button>
         <button data-zone="out" aria-pressed="false"><i data-icon="tree"></i><span>야외 한정<small>테라스·산책</small></span><b data-count="out">20</b></button>
         <button data-zone="visited" aria-pressed="false"><i data-icon="done"></i><span>다녀온 곳<small>후기·스탬프</small></span><b data-count="visited">0</b></button>
       </div>
@@ -61,7 +65,7 @@
       <div class="savedTabs" id="savedTabs" hidden role="group" aria-label="찜한 곳 분류"></div>
       <div class="quickbar" id="quickbar">
         <button id="send" hidden><i data-icon="share"></i>다른 폰에 보내서 합치기</button>
-        <button id="roulette" type="button"><i data-icon="dice"></i>오늘 어디 갈까? 뽑기</button>
+        <button id="roulette" type="button"><i data-icon="dice"></i><span><span id="rouletteText">오늘 어디 갈까?</span> 뽑기</span></button>
       </div>
       <div class="browse">
         <div class="tabs" id="modes" role="group" aria-label="둘러보기"></div>
@@ -116,7 +120,7 @@
     <div class="actions"><button id="clear">초기화</button><button class="primary" id="apply">적용</button></div>
   </dialog>
   <dialog id="rouletteDialog" aria-labelledby="rouletteTitle">
-    <div class="dialoghead"><h2 id="rouletteTitle">오늘 어디 갈까? 🎲</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
+    <div class="dialoghead"><h2><span id="rouletteTitle">오늘 어디 갈까?</span> 🎲</h2><button data-dismiss aria-label="닫기"><i data-icon="close"></i></button></div>
     <div id="rouletteBody" class="rouletteBody"></div>
     <div class="actions"><button id="reroll" class="primary">다시 3곳 뽑기</button></div>
   </dialog>
@@ -130,6 +134,7 @@
       <h3>출발지</h3><p>수원시 장안구 대평로 85<br>정자3동 행정복지센터</p>
       <h3>차로 1시간 이내</h3><p>네이버 지도에서 2026년 12월 26일(토) 오전 10시 30분에 출발한다고 설정했어요. 편도 예상 시간이라 교통이나 날씨에 따라 달라지고 주차 시간은 빠져 있어요. ‘약’이 붙은 곳은 도로 경로로 계산해서 5분 단위로 적었어요.</p>
       <h3>구리가 앉을 자리</h3><p>‘실내 동반’은 본관이나 별채 등 실내에 함께 들어갈 수 있다고 안내된 곳이에요. 실내 자리가 확실하지 않으면 ‘전화 확인’을 붙였어요. ‘야외 한정’은 테라스, 정원, 온실, 산책로만 가능한 곳이에요. 2026년 12월 25일에 확인한 매장 안내와 방문 후기를 바탕으로 정리했어요. 규정이나 영업시간은 바뀔 수 있어요.</p>
+      <h3>식당은 이렇게 골랐어요</h3><p>‘식약처 등록’은 2026년 12월 26일에 식약처의 <a href="https://www.foodsafetykorea.go.kr/portal/petKorea.do" target="_blank" rel="noopener noreferrer">반려동물 동반 가능 업소</a> 목록에 올라 있던 곳이에요. 표시가 없는 식당은 매장 안내와 방문 후기로 확인했어요. 등록된 곳도 동반 자리가 따로 있을 수 있으니 전화로 물어보고, 예방접종 증명과 리드줄을 챙겨 주세요.</p>
       <h3>둘이 같이 고르고 맞추는 방법</h3><p>상단에서 남편/아내 프로필을 골라 찜하면, 두 사람 모두 찜한 곳에 <b>둘 다 찜 ❤️×2</b> 배지가 떠요. ‘부부 동기화’에서 링크 한 번으로 합치거나 Supabase 실시간 동기화를 연결할 수 있어요.</p>
       <h3>다녀온 곳과 구리 후기</h3><p>‘방문 체크’를 누르면 실내·야외 목록에서 빠지고 ‘다녀온 곳’으로 옮겨져요. 또 갈지 여부와 짧은 메모, 구리 유튜브 영상 링크도 함께 기록해 둘 수 있어요.</p>
     </div>

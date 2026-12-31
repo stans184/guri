@@ -518,3 +518,13 @@ small{font-size:13px;color:#667671}
   .listhead{margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Sunrise tab keeps existing cards and controls; 2x2 tabs on small screens. */
+.zones{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:870px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sunAlert,.sunDetail{background:#fff6e5;border:1px solid #e7d8ba;border-radius:16px;padding:14px;margin:10px 0;font-size:14px;line-height:1.55;color:#51402e;overflow-wrap:anywhere}
+.sunAlert strong{font-size:16px}.sunAlert p,.sunDetail p{margin:6px 0}.sunAlert a,.sunDetail a,.sunCard a{color:#176953;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.sunCard{margin:8px 0;padding:9px 10px;border-radius:10px;background:#fff6e5;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.sunCard b{color:#80501f}.sunCard p{margin:3px 0!important;font-size:13px!important}.sunCard a{display:inline-block;padding:5px 4px 5px 0}
+.sunDetail h3{font-size:15px;margin-top:9px}.sunLinks{display:flex;flex-wrap:wrap;gap:8px}.sunLinks a{padding:6px 0}.sunDetail small{display:block;margin-top:8px}
+.art img.sunrise-photo{object-fit:contain;background:#271f1d}
+.sunCredit{display:block;color:#665746;font-size:11px;line-height:1.4;margin-top:4px}

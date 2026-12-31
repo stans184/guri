@@ -1,4 +1,4 @@
-const CACHE = 'samguri-v6';
+const CACHE = 'samguri-v7';
 const PRECACHE = [
   './',
   './index.html',
@@ -15,9 +15,12 @@ const PRECACHE = [
   './shared/weather.js',
   './drive/',
   './drive/index.html',
-  './drive/style.css?v=13',
-  './drive/app.js?v=11',
+  './drive/style.css?v=14',
+  './drive/app.js?v=12',
   './drive/places.js?v=9',
+  './drive/sunrise.js?v=1',
+  './drive/sunrise-images/wangsong.jpg',
+  './drive/sunrise-images/dumulmeori.jpg',
   './drive/photos.js?v=9',
   './drive/scenes.js?v=3',
   './drive/naver.js?v=5',

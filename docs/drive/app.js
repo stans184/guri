@@ -1,5 +1,5 @@
 import { places as basePlaces } from './places.js?v=9';
-import { sunrisePlaces, sunriseDetails } from './sunrise.js?v=1';
+import { sunrisePlaces, sunriseDetails, sunrisePlan } from './sunrise.js?v=2';
 const places = [...basePlaces.map(p => sunriseDetails[p.id] ? {...p, sunrise:sunriseDetails[p.id]} : p), ...sunrisePlaces];
 import { photos } from './photos.js?v=9';
 import { landscape, panorama } from './scenes.js?v=3';
@@ -273,15 +273,15 @@ function matches(p, f) {
   if (!showSaved && !shared) {
     if (zone === 'sunrise' ? !p.sunrise : homeOf(p) !== zone || (zone !== 'visited' && !inKind(p))) return false;
     if (mode === 'five' ? !placesIn(zone).slice(0, 5).includes(p)
-      : mode === 'near' ? p.minutes > 30
-      : mode === 'far' ? p.minutes <= 60
+      : mode === 'near' ? routeMinutes(p) > 30
+      : mode === 'far' ? routeMinutes(p) <= 60
       : mode === 'again' ? getVisitRecord(p.id)?.again !== 'yes'
       : zones[mode] ? zoneOf(p) !== mode
       : kinds[mode] ? !inKind(p, mode)
       : mode === 'glass' ? p.access !== 'glass'
       : mode !== 'all' && !p.tags.includes(mode)) return false;
   }
-  if ((f.max && p.minutes > f.max) || (f.city && areaOf(p) !== f.city) || (f.theme && !p.tags.includes(f.theme))) return false;
+  if ((f.max && routeMinutes(p) > f.max) || (f.city && areaOf(p) !== f.city) || (f.theme && !p.tags.includes(f.theme))) return false;
   if (f.space && p.access !== f.space) return false;
   if (f.reg && !p.reg) return false;
   if (f.gear === 'leash' && requiresCarrier(p)) return false;
@@ -303,7 +303,7 @@ function found(p) {
 function selection(f = filters) {
   const both = showSaved || shared || zone === 'visited';
   const results = (both ? places : zone === 'sunrise' ? placesIn('sunrise') : listed(kind)).filter(p => matches(p, f)), sort = $('#order').value;
-  if (sort === 'time') results.sort((a, b) => a.minutes - b.minutes);
+  if (sort === 'time') results.sort((a, b) => routeMinutes(a) - routeMinutes(b));
   if (sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   if (sort === 'pick' && showSaved) {
     results.sort((a, b) => Number(isMutualFav(b.id)) - Number(isMutualFav(a.id)));
@@ -322,7 +322,15 @@ function selection(f = filters) {
 const favButton = p => `<button class="like" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${p.name} 찜하기">${icon('heart')}</button>`;
 const visitText = on => icon(on ? 'done' : 'circle') + (on ? '다녀왔어요' : '방문 체크');
 const visitButton = p => `<button class="visit" data-visit="${p.id}" aria-pressed="${isVisited(p.id)}" aria-label="${p.name} 방문 체크">${visitText(isVisited(p.id))}</button>`;
-const travel = p => `<span class="duration">${icon('car')} ${p.sunrise && (zone === 'sunrise' || p.sunriseOnly) ? '약 ' + p.sunrise.range : (p.est ? '약 ' : '') + p.minutes + '분'}</span>`;
+const sunriseClock = mins => String(Math.floor(mins/60)).padStart(2,'0') + ':' + String(mins%60).padStart(2,'0');
+const routeMinutes = p => zone === 'sunrise' ? (sunrisePlan(p.id)?.driveMax ?? p.minutes) : p.minutes;
+function sunrisePlanHTML(p, detailed = false) {
+  const plan = sunrisePlan(p.id);
+  if (!plan) return '';
+  const {km,routeMin,driveMin,driveMax,parkingWalk,sunrise,arrive,depart,endpoint} = plan;
+  return `<div class="sunCard"><b>1/1 추천 출발 ${sunriseClock(depart)} · 일출 ${sunriseClock(sunrise)}경</b><p>차량 약 ${driveMin}~${driveMax}분 · 도로 ${km.toFixed(1)}km</p><p>주차·도보 여유 ${parkingWalk}분 · 관람 위치 도착 목표 ${sunriseClock(arrive)}</p>${detailed ? `<p>출발지: 정자3동 행정복지센터(대평로 85)<br>경로 기준: ${escapeHTML(endpoint)} · OSRM 비실시간 기본 ${Math.round(routeMin)}분. 계획용 이동시간은 이보다 넉넉히 잡았어요.</p><p>일출 20분 전에 관람 위치 도착을 목표로 삼았어요. 새해 혼잡·결빙·주차 통제로 더 걸릴 수 있어요.</p>` : ''}</div>`;
+}
+const travel = p => `<span class="duration">${icon('car')} ${p.sunrise && (zone === 'sunrise' || p.sunriseOnly) ? '약 ' + (sunrisePlan(p.id) ? sunrisePlan(p.id).driveMin + '~' + sunrisePlan(p.id).driveMax + '분' : p.sunrise.range) : (p.est ? '약 ' : '') + p.minutes + '분'}</span>`;
 const badge = p => `<span class="badge ${p.access}">${icon('paw')}${p.sunriseOnly ? '야외 동반 확인' : label[p.access]}</span>`;
 const regTag = p => p.reg ? '<span class="reg">식약처 등록</span>' : '';
 const drawing = p => landscape(p.scene).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
@@ -379,12 +387,13 @@ function card(p) {
   const sun = p.sunrise && (zone === 'sunrise' || p.sunriseOnly) ? p.sunrise : null;
   const sunPic = sun?.photo;
   return `<article class="card ${mutual ? 'is-match' : ''}" data-id="${p.id}">
-    <div class="art">${drawing(p)}${sunPic ? `<img class="photo sunrise-photo" src="${sunPic}" alt="${p.name} 과거 해맞이 실제 사진" loading="lazy">` : photos[p.id] ? photo(p, photos[p.id].urls[0]) : ''}${travel(p)}
-      ${sunPic ? `<a class="credit" href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">실제 해맞이 · 사진 출처</a>` : photos[p.id] ? '' : naverChip(p)}</div>
+    <div class="art">${drawing(p)}${sunPic ? `<img class="photo sunrise-photo" src="${sunPic}" alt="${p.name} 현장 사진" loading="lazy">` : photos[p.id] ? photo(p, photos[p.id].urls[0]) : ''}${travel(p)}
+      ${sunPic ? `<a class="credit" href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">현장 사진 · 출처</a>` : photos[p.id] ? '' : naverChip(p)}</div>
     <div class="text">
       <div class="location">${city} · ${town}<span></span>${p.category} ${openBadgeHTML(p)}</div>
       <h3><button class="place" data-open="${p.id}" aria-haspopup="dialog">${name}${icon('right')}</button></h3>
       <p>${sun ? escapeHTML(sun.point) : p.description}</p>
+      ${sun ? sunrisePlanHTML(p) : ''}
       ${sun ? `<div class="sunCard"><b>${escapeHTML(sun.kind)} · ${escapeHTML(sun.walk)}</b><p>주차: ${escapeHTML(sun.parking)}</p><a href="https://map.naver.com/p/search/${encodeURIComponent(sun.nav)}" target="_blank" rel="noopener noreferrer">주차 지도 ↗</a> ${sun.photoLink ? `<a href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">${escapeHTML(sun.photoLabel || '사진·장소 자료')} ↗</a>` : ''}${sun.photoCredit ? `<small class="sunCredit">사진: ${escapeHTML(sun.photoCredit)}</small>` : ''}</div>` : ''}
       ${reviewCardHTML(p)}
       <div class="pet">${badge(p)}${regTag(p)}<span>${p.tip}</span></div>
@@ -759,7 +768,7 @@ function showDetail(p) {
   const yt = safeHttpUrl(rec?.youtube);
 
   sheet.innerHTML = `
-    <div class="art">${drawing(p)}${sun?.photo ? `<img class="photo sunrise-photo" src="${sun.photo}" alt="${p.name} 과거 해맞이 실제 사진"><a class="credit" href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">실제 해맞이 사진 · 출처</a>` : gallery(p)}${travel(p)}</div>
+    <div class="art">${drawing(p)}${sun?.photo ? `<img class="photo sunrise-photo" src="${sun.photo}" alt="${p.name} 현장 사진"><a class="credit" href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">현장 사진 · 출처</a>` : gallery(p)}${travel(p)}</div>
     <button data-dismiss class="round" aria-label="장소 닫기" autofocus>${icon('close')}</button>
     <div class="detail">
       <div class="location">${p.area}<span></span>${p.category} ${openBadgeHTML(p)}</div>
@@ -777,7 +786,7 @@ function showDetail(p) {
           ${yt ? `<a href="${escapeHTML(yt)}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:800;color:#c22a1e">구리 유튜브 영상 보기 ▶</a>` : ''}
         </div>
       ` : ''}
-      ${sun ? `<section class="sunDetail"><h3>일출 포인트</h3><p>${escapeHTML(sun.point)}</p><h3>주차·도보</h3><p>${escapeHTML(sun.parking)} · ${escapeHTML(sun.walk)}</p><p>정자3동에서 계획용 약 ${escapeHTML(sun.range)} (실시간 경로 미조회)</p><h3>반려견 동반·주의사항</h3><p>${escapeHTML(sun.dog)}</p><p>${escapeHTML(sun.status || '')}</p><div class="sunLinks"><a href="https://map.naver.com/p/search/${encodeURIComponent(sun.nav)}" target="_blank" rel="noopener noreferrer">주차/관람 위치 지도 ↗</a><a href="${sun.source}" target="_blank" rel="noopener noreferrer">일출 근거 ↗</a>${sun.parkingSource ? `<a href="${sun.parkingSource}" target="_blank" rel="noopener noreferrer">주차 근거 ↗</a>` : ''}${sun.photoLink ? `<a href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">${escapeHTML(sun.photoLabel || '사진·장소 자료')} ↗</a>` : ''}</div>${sun.photoCredit ? `<small>사진: ${escapeHTML(sun.photoCredit)} · 원본 비율 표시</small>` : ''}</section>` : ''}
+      ${sun ? `<section class="sunDetail"><h3>일출 포인트</h3><p>${escapeHTML(sun.point)}</p><h3>주차·도보</h3><p>${escapeHTML(sun.parking)} · ${escapeHTML(sun.walk)}</p>${sunrisePlanHTML(p,true)}<h3>반려견 동반·주의사항</h3><p>${escapeHTML(sun.dog)}</p><p>${escapeHTML(sun.status || '')}</p><div class="sunLinks"><a href="https://map.naver.com/p/search/${encodeURIComponent(sun.nav)}" target="_blank" rel="noopener noreferrer">주차/관람 위치 지도 ↗</a><a href="${sun.source}" target="_blank" rel="noopener noreferrer">일출 근거 ↗</a>${sun.parkingSource ? `<a href="${sun.parkingSource}" target="_blank" rel="noopener noreferrer">주차 근거 ↗</a>` : ''}${sun.photoLink ? `<a href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">${escapeHTML(sun.photoLabel || '사진·장소 자료')} ↗</a>` : ''}</div>${sun.photoCredit ? `<small>사진: ${escapeHTML(sun.photoCredit)} · 원본 비율 표시</small>` : ''}</section>` : ''}
       <div class="advice ${p.access}">${badge(p)}${regTag(p)}<b>${p.tip}</b><p>${p.policy}</p>
         ${p.reg ? `<p class="regNote">2026년 12월 26일에 식약처 ‘반려동물 동반 가능 업소’ 목록에서 확인했어요.</p>` : ''}
         <a target="_blank" rel="noopener noreferrer" href="${p.source}">${p.source.includes('foodsafetykorea') ? '식약처 등록 목록' : '동반 안내·후기'} ${icon('external')}</a>
@@ -787,7 +796,7 @@ function showDetail(p) {
         <div><dt>주말</dt><dd>${p.hours}</dd></div>
         <div><dt>주차</dt><dd>${p.parking}</dd></div>
         ${p.phone ? '<div><dt>전화</dt><dd><a href="tel:' + p.phone + '">' + p.phone + '</a></dd></div>' : ''}
-        <div><dt>출발</dt><dd>수원 정자3동 행정복지센터<br><small>${p.sunriseOnly ? '계획용 대략 추정(실시간 경로 미조회)' : p.est ? '도로 경로로 계산한 대략적인 시간' : '2026. 12. 26. (토) 10:30 기준'} 약 ${p.sunriseOnly ? p.sunrise.range : p.minutes + '분'}</small></dd></div>
+        <div><dt>출발</dt><dd>수원 정자3동 행정복지센터<br><small>${sun ? 'OSRM 도로 기반 계획용 약 ' + sunrisePlan(p.id).driveMin + '~' + sunrisePlan(p.id).driveMax + '분 (실시간 교통 미반영)' : (p.est ? '도로 경로로 계산한 대략적인 시간' : '2026. 12. 26. (토) 10:30 기준') + ' 약 ' + p.minutes + '분'}</small></dd></div>
       </dl>
       ${nearby.length ? `
         <div class="nearbyBox">

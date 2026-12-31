@@ -25,13 +25,38 @@ export const sunrisePlaces = [
   make('sunrise-sihwa','시화나래휴게소','안산 대부','안산시 단원구 대부황금로 1927',65,'sea',[37.310944,126.608575],
     details('휴게소 맞은편 공원주차장에서 시화호 동쪽 물 위의 해돋이. 산에 오르지 않아도 되는 명소.','시화나래휴게소 주차장(대부동동 2109 일대), 공공기관 안내 24시간 무료 개방.','차 안에서 기다렸다 짧게 관람. 실내 동반은 미확인. 강풍·방조제 결빙 시 방문 보류.',oldNews,{rank:5,kind:'바다·시화호',range:'50~80분',walk:'차 가까이',nav:'시화나래휴게소 주차장',status:'기상청 1/1 강풍·한파 전망. 달전망대 실내는 새벽 운영을 기대하지 마세요.',photoLink:oldNews,photoLabel:'경기관광공사 실제 일출 사진(원문)',parkingSource:'https://www.alioplus.go.kr/facilities/facltDetail.do?facltSeq=4291&typ=region'})),
   make('sunrise-geobuk','거북섬 시화호 수변','시흥 정왕','시흥시 거북섬로 113',55,'sea',[37.3227231,126.682783],
-    details('시화호 동남쪽으로 시야가 트인 공개 수변에서 관람. 마리나의 서쪽 노을 포인트와는 구분.','MTV P16 공영주차장 후보(거북섬공원로 5, 정왕동 2720-14). 새벽 개방/빈자리 확인 필요.','야외만, 시설별 규정 확인. 수변 강풍이 매우 강하면 가지 않기.',gg,{rank:6,kind:'바다·시화호',range:'45~70분',walk:'주차 위치에 따라 다름',nav:'거북섬 MTV P16 공영주차장',status:'2027년 첫날 강풍 예보. 해돋이 시야와 주차가 확실한 시화나래 쪽을 우선 고려.',photoLink:gg,photoLabel:'관광공사 시화호 일출 안내'})),
+    details('시화호 동남쪽으로 시야가 트인 공개 수변에서 관람. 마리나의 서쪽 노을 포인트와는 구분.','MTV P16 공영주차장 후보(거북섬공원로 5, 정왕동 2698-1). 새벽 개방/빈자리 확인 필요.','야외만, 시설별 규정 확인. 수변 강풍이 매우 강하면 가지 않기.',gg,{rank:6,kind:'바다·시화호',range:'45~70분',walk:'주차 위치에 따라 다름',nav:'거북섬 MTV P16 공영주차장',status:'2027년 첫날 강풍 예보. 해돋이 시야와 주차가 확실한 시화나래 쪽을 우선 고려.',photoLink:gg,photoLabel:'관광공사 시화호 일출 안내'})),
   make('sunrise-gosam','고삼호수','안성 고삼','안성시 고삼면 봉산리 679',65,'lake',null,
     details('잔잔한 저수지와 물안개 위로 해가 올라오는 경기관광공사 추천 출사지. 물안개는 날마다 달라요.','2026.12.31~2027.1.3 임시 공영주차장 개방 보도: 고삼면 월향리 283-1, 133면. 공사 중.','동반 규정 미확인. 사유 낚시터·공사 구역·얼음 위에는 들어가지 말고 공개 수변만.',gg,{rank:8,kind:'호수',range:'50~80분',walk:'공사 상황에 따라 다름',nav:'안성 고삼면 월향리 283-1',status:'공사 중이므로 포인트 통행·주차와 안전을 현장에서 확인.',photoLink:'https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=62910',photoLabel:'공공누리 고삼호수 일출 사진 원문',parkingSource:'https://www.ggtimes.co.kr/news/articleView.html?idxno=401190'})),
   make('sunrise-pyeongtaek','평택호 모래톱공원','평택 현덕','평택시 현덕면 평택호길 159',75,'lake',[36.9214466,126.9222469],
     details('모래톱공원에서 호수 건너 구릉 너머로 오르는 해. 옛 해맞이 행사 장소.','평택호 관광단지 주차장. 모래톱공원 가까운 곳을 선택, 당일 개방 확인.','관광시설 동반 규정은 미확인. 공개 야외 보행구간만 후보이며 입장 제한 시 돌아오기.',gg,{rank:9,kind:'호수',range:'60~90분',walk:'주차장 가까운 수변',nav:'평택호관광단지 모래톱공원',status:'올해 행사 여부 미확인. 관광단지 개발 공사 및 통행 안내 확인.',photoLink:gg,photoLabel:'경기관광공사 일출 명소 소개'})),
   make('sunrise-dumul','두물머리','양평 양서','양평군 양서면 두물머리길 145',85,'lake',[37.53362262,127.3174715],
-    details('느티나무와 두 강이 만나는 나루터 쪽에서 떠오르는 해를 감상. 사진작가들의 일출 명소.','교량 하부 무료 공영주차장 또는 느티나무 가까운 유료주차장. 새벽 운영·요금은 확인 필요.','공개 수변 산책로에서 목줄·이동가방, 시설 안 동반은 별도 확인. 얼음이나 물가 접근 금지.',oldNews,{rank:10,kind:'강·물안개',range:'70~110분',walk:'가까운 주차장 선택',nav:'두물머리 주차장',status:'1시간 이상 드라이브 후보. 산·안개 때문에 실제 해가 보이는 시각은 늦어질 수 있어요.',photo:'./sunrise-images/dumulmeori.jpg',photoCredit:'경기도청 · 경기도 뉴스포털(공공누리 제1유형)',photoLink:familyNews,photoLabel:'두물머리 해맞이 현장 사진'})),
+    details('느티나무와 두 강이 만나는 나루터 쪽에서 떠오르는 해를 감상. 사진작가들의 일출 명소.','교량 하부 무료 공영주차장 또는 느티나무 가까운 유료주차장. 새벽 운영·요금은 확인 필요.','공개 수변 산책로에서 목줄·이동가방, 시설 안 동반은 별도 확인. 얼음이나 물가 접근 금지.',oldNews,{rank:10,kind:'강·물안개',range:'70~110분',walk:'가까운 주차장 선택',nav:'두물머리 주차장',status:'1시간 이상 드라이브 후보. 산·안개 때문에 실제 해가 보이는 시각은 늦어질 수 있어요.',photo:'./sunrise-images/dumulmeori.jpg',photoCredit:'경기도청 · 경기도 뉴스포털(공공누리 제1유형)',photoLink:familyNews,photoLabel:'두물머리 현장 사진'})),
   make('sunrise-waemok','왜목마을 해변','당진 석문','충남 당진시 석문면 왜목길 9',110,'sea',[37.044581,126.526096],
     details('동쪽 바다가 열린 서해 일출 명소. 노적봉·장고항 방향에서 올라오는 해가 유명해요.','왜목마을 공영주차장 · 석문면 교로리 847-71. 행사일 차량 통제 및 대체 주차 확인.','해변 야외 동반 규정은 현장 확인. 인파·갯바위·방파제 접근 금지. 강풍·주의보 때는 방문 보류.','https://www.dangjin.go.kr/prog/tursmCn/tour2/sub02_01_03/view.do?cntno=81',{rank:11,kind:'바다',range:'90~130분',walk:'해변 인근 주차',nav:'왜목마을 공영주차장',status:'먼 거리 후보. 당진시는 12/31~1/1 안전관리 예정, 새해 행사 개최·통제 최신 공지 확인. 이번 한파에는 가까운 내륙을 추천.',photoLink:'https://www.dangjin.go.kr/prog/tursmCn/tour/sub04_01_15/view.do?cntno=130',photoLabel:'당진시 관광자료·해맞이 소개'}))
 ];
+
+// 2027-01-01 only. OSRM/OSM driving matrix queried 2026-12-31 from
+// 37.2956071,126.9926293 (대평로 85). No live traffic or holiday restrictions.
+// [road km, OSRM min, planned min..max, parking/walk allowance, sunrise KST minutes, endpoint]
+const routePlans = {
+  'banghwasuryujeong': [3.7,5.2,10,15,15,466,'연무동 공영주차장 인근'],
+  'sunrise-wangsong': [4.5,6.3,10,20,30,466,'왕송못동로 공원 인근(행사 임시주차장 위치는 별도 확인)'],
+  'manseok-park': [1.3,2.2,5,10,10,466,'만석공원 제5공영주차장 인근'],
+  'gwanggyo-lake': [9.4,11.2,15,25,25,465,'행복한들 제2주차장 주변 광교호수로 접근도로'],
+  'sunrise-sihwa': [45.9,49.4,50,70,45,467,'시화나래휴게소 주변'],
+  'sunrise-geobuk': [32.2,37.0,40,55,30,467,'거북섬로 113 주변(주차장 별도 확인)'],
+  'sunrise-banwol': [13.3,17.0,20,30,30,466,'반월호수 수변공원 주변'],
+  'sunrise-gosam': [44.0,44.4,45,60,25,464,'고삼호수로 월향리 주변(정확한 임시주차장 좌표 미확인)'],
+  'sunrise-pyeongtaek': [56.7,48.9,50,65,20,465,'모래톱공원 주변 평택호길'],
+  'sunrise-dumul': [55.5,55.2,55,75,35,465,'두물머리 관광지 주변 도로'],
+  'sunrise-waemok': [89.8,78.7,80,100,45,467,'왜목마을 해변 주변']
+};
+export const sunrisePlan = id => {
+  const r = routePlans[id];
+  if (!r) return null;
+  const [km,routeMin,driveMin,driveMax,parkingWalk,sunrise,endpoint] = r;
+  const arrive = sunrise - 20;
+  const depart = Math.floor((arrive-driveMax-parkingWalk)/5)*5;
+  return {km,routeMin,driveMin,driveMax,parkingWalk,sunrise,endpoint,arrive,depart};
+};

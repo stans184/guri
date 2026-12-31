@@ -1,4 +1,4 @@
-const CACHE = 'samguri-v7';
+const CACHE = 'samguri-v8';
 const PRECACHE = [
   './',
   './index.html',
@@ -16,9 +16,9 @@ const PRECACHE = [
   './drive/',
   './drive/index.html',
   './drive/style.css?v=14',
-  './drive/app.js?v=12',
+  './drive/app.js?v=13',
   './drive/places.js?v=9',
-  './drive/sunrise.js?v=1',
+  './drive/sunrise.js?v=2',
   './drive/sunrise-images/wangsong.jpg',
   './drive/sunrise-images/dumulmeori.jpg',
   './drive/photos.js?v=9',

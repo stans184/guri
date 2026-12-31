@@ -10,6 +10,6 @@ export const SUPABASE_CONFIG = {
 
 export const ORIGIN_SUWON = {
   name: '정자3동 행정복지센터',
-  lat: 37.3025,
-  lng: 126.9935
+  lat: 37.2956071,
+  lng: 126.9926293
 };

@@ -1,5 +1,5 @@
 import { places as basePlaces } from './places.js?v=9';
-import { sunrisePlaces, sunriseDetails, sunrisePlan } from './sunrise.js?v=2';
+import { sunrisePlaces, sunriseDetails, sunrisePlan } from './sunrise.js?v=3';
 const places = [...basePlaces.map(p => sunriseDetails[p.id] ? {...p, sunrise:sunriseDetails[p.id]} : p), ...sunrisePlaces];
 import { photos } from './photos.js?v=9';
 import { landscape, panorama } from './scenes.js?v=3';
@@ -323,14 +323,15 @@ const favButton = p => `<button class="like" data-fav="${p.id}" aria-pressed="${
 const visitText = on => icon(on ? 'done' : 'circle') + (on ? '다녀왔어요' : '방문 체크');
 const visitButton = p => `<button class="visit" data-visit="${p.id}" aria-pressed="${isVisited(p.id)}" aria-label="${p.name} 방문 체크">${visitText(isVisited(p.id))}</button>`;
 const sunriseClock = mins => String(Math.floor(mins/60)).padStart(2,'0') + ':' + String(mins%60).padStart(2,'0');
-const routeMinutes = p => zone === 'sunrise' ? (sunrisePlan(p.id)?.driveMax ?? p.minutes) : p.minutes;
+const routeMinutes = p => (zone === 'sunrise' || p.sunriseOnly) ? (sunrisePlan(p.id)?.driveMax ?? p.minutes) : p.minutes;
+const driveText = p => { const plan = (zone === 'sunrise' || p.sunriseOnly) && sunrisePlan(p.id); return plan ? '약 ' + plan.driveMin + '~' + plan.driveMax + '분' : (p.est ? '약 ' : '') + p.minutes + '분'; };
 function sunrisePlanHTML(p, detailed = false) {
   const plan = sunrisePlan(p.id);
   if (!plan) return '';
   const {km,routeMin,driveMin,driveMax,parkingWalk,sunrise,arrive,depart,endpoint} = plan;
   return `<div class="sunCard"><b>1/1 추천 출발 ${sunriseClock(depart)} · 일출 ${sunriseClock(sunrise)}경</b><p>차량 약 ${driveMin}~${driveMax}분 · 도로 ${km.toFixed(1)}km</p><p>주차·도보 여유 ${parkingWalk}분 · 관람 위치 도착 목표 ${sunriseClock(arrive)}</p>${detailed ? `<p>출발지: 정자3동 행정복지센터(대평로 85)<br>경로 기준: ${escapeHTML(endpoint)} · OSRM 비실시간 기본 ${Math.round(routeMin)}분. 계획용 이동시간은 이보다 넉넉히 잡았어요.</p><p>일출 20분 전에 관람 위치 도착을 목표로 삼았어요. 새해 혼잡·결빙·주차 통제로 더 걸릴 수 있어요.</p>` : ''}</div>`;
 }
-const travel = p => `<span class="duration">${icon('car')} ${p.sunrise && (zone === 'sunrise' || p.sunriseOnly) ? '약 ' + (sunrisePlan(p.id) ? sunrisePlan(p.id).driveMin + '~' + sunrisePlan(p.id).driveMax + '분' : p.sunrise.range) : (p.est ? '약 ' : '') + p.minutes + '분'}</span>`;
+const travel = p => `<span class="duration">${icon('car')} ${driveText(p)}</span>`;
 const badge = p => `<span class="badge ${p.access}">${icon('paw')}${p.sunriseOnly ? '야외 동반 확인' : label[p.access]}</span>`;
 const regTag = p => p.reg ? '<span class="reg">식약처 등록</span>' : '';
 const drawing = p => landscape(p.scene).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
@@ -436,7 +437,7 @@ async function renderMap(list) {
       const mutual = isMutualFav(p.id);
       const done = isVisited(p.id);
       const cls = mutual ? 'match' : done ? 'done' : zoneOf(p);
-      const text = mutual ? '♥' : done ? '✓' : String(p.minutes);
+      const text = mutual ? '♥' : done ? '✓' : String(routeMinutes(p));
       const size = mutual ? 32 : 28;
       const pin = L.divIcon({
         className: '',
@@ -447,7 +448,7 @@ async function renderMap(list) {
         ? 'https://map.naver.com/p/search/' + encodeURIComponent(p.query)
         : 'https://map.naver.com/p/entry/place/' + p.id;
       const popupHtml = `<div class="map-popup">
-        <div class="mp-area">${escapeHTML(p.area)} · ${p.est ? '약 ' : ''}${p.minutes}분 · ${label[p.access]}</div>
+        <div class="mp-area">${escapeHTML(p.area)} · ${driveText(p)} · ${label[p.access]}</div>
         <h4>${escapeHTML(p.name)}</h4>
         <p>${escapeHTML(p.tip)}</p>
         <div class="mp-acts">
@@ -658,7 +659,7 @@ function drawRoulette() {
   const everything = showSaved || shared || zone === 'visited' || rouletteCond === 'mutual';
   let candidates = places.filter(p => everything || (zone === 'sunrise' ? p.sunrise : inKind(p))).filter(p => {
     if (rouletteCond === 'unvisited') return !isVisited(p.id);
-    if (rouletteCond === 'near') return !isVisited(p.id) && p.minutes <= 30;
+    if (rouletteCond === 'near') return !isVisited(p.id) && routeMinutes(p) <= 30;
     if (rouletteCond === 'in') return !isVisited(p.id) && zoneOf(p) === 'in';
     if (rouletteCond === 'out') return !isVisited(p.id) && zoneOf(p) === 'out';
     if (rouletteCond === 'mutual') return isMutualFav(p.id);
@@ -677,7 +678,7 @@ function drawRoulette() {
             <small>${escapeHTML(p.area)} · ${escapeHTML(p.category)} · ${label[p.access]}</small>
             <small>${escapeHTML(p.description)}</small>
           </div>
-          <span class="rTime">${p.est ? '약 ' : ''}${p.minutes}분</span>
+          <span class="rTime">${driveText(p)}</span>
         </button>`).join('')}
       </div>
     ` : '<p style="color:#586969;font-size:14px;text-align:center;padding:18px 0">이 조건에 맞는 후보가 아직 없어요. 다른 조건을 눌러 보세요!</p>'}`;
@@ -896,7 +897,7 @@ async function copy(value, success) {
 async function share(p) {
   const url = baseURL();
   let title = '구리랑 주말 드라이브';
-  if (p) { url.hash = p.id; title += ' · ' + p.name + ' (' + p.minutes + '분)'; }
+  if (p) { url.hash = p.id; title += ' · ' + p.name + ' (' + driveText(p) + ')'; }
   else {
     const list = selection();
     if (!list.length) return hint('공유할 장소가 없어요.');

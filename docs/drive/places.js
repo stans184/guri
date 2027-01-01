@@ -1,7 +1,7 @@
 // Array order is the recommended order: 카페·나들이 (indoor, then outdoor-only), then 식당 (same order).
 // access: in (실내), room (실내 지정석), check (실내, 전화 확인) | glass (야외·온실), out (야외만)
 // meal: 'only' = 식당 list only, 'also' = shown in both 카페 and 식당. No field = 카페·나들이.
-// reg: listed in 식약처 '반려동물 동반출입 음식점' (foodsafetykorea.go.kr/portal/petKorea.do, checked 2026-12-26).
+// reg: listed in 식약처 '반려동물 동반출입 음식점' (foodsafetykorea.go.kr/portal/petKorea.do, checked 2026-12-31).
 // minutes: Naver Map, 2026-12-26 10:30 departure from Suwon Jeongja 3-dong.
 // Places with est:true use a routed estimate instead, and open Naver Map by search (query).
 // Keep destination tokens (route) in the same order and case as the route link.
@@ -393,9 +393,9 @@ export const places = [
     "access": "check",
     "tip": "리드줄 필수 · 실내 좌석 확인",
     "description": "동탄호수공원 근처에서 클래식 브런치로 주말 아침을 여유롭게 시작해 봐.",
-    "policy": "동반 가능 매장이고 리드줄은 꼭 채워 주세요. 배변은 밖에서 해결하고 매장 안 패드 사용은 금지예요. 대형견은 방문 전에 전화가 필요해요. 실내 자리는 미리 확인해 주세요.",
+    "policy": "동반 가능 매장이고 리드줄은 꼭 채워 주세요. 배변은 밖에서 해결하고 매장 안 패드 사용은 금지예요. 대형견은 방문 전에 전화가 필요해요. 2026년 12월 후기에는 모든 자리에 함께 앉을 수 있다고 나오지만, 실내 자리는 미리 확인해 주세요.",
     "hours": "09:00–19:00",
-    "parking": "매장 주차 공간이 부족하면 직원에게 안내를 요청하세요.",
+    "parking": "건물 주차장에 4대쯤 댈 수 있어요. 자리가 없으면 매장에 문의해 주세요.",
     "phone": "0507-1372-1172",
     "source": "https://ban-life.com/store/view?id=19523&type=s"
   },
@@ -773,7 +773,7 @@ export const places = [
     "access": "out",
     "tip": "경내 산책로만 · 리드줄 필수",
     "description": "조용한 절 마당과 산책로를 천천히 걷는 코스. 근처 공원까지 이어 걸어도 좋아.",
-    "policy": "리드줄은 2m 이내로 짧게 잡고 배변봉투를 챙겨 주세요. 야외만 가능한 곳으로 안내돼요. 법회나 행사 때는 조용히 둘러봐 주세요.",
+    "policy": "리드줄은 1.5m 이내로 짧게 잡고 배변봉투를 챙겨 주세요. 야외만 가능하고 법당 안은 함께 들어갈 수 없어요. 법회나 행사 때는 조용히 둘러봐 주세요.",
     "hours": "관람 시간은 네이버 지도에서 확인해 주세요.",
     "parking": "주차 위치는 네이버 지도에서 확인해 주세요.",
     "source": "https://ban-life.com/store/view?id=26316&type=s",
@@ -2298,7 +2298,7 @@ export const places = [
     "access": "out",
     "tip": "울타리 텐트 · 전화 예약",
     "description": "계곡 옆 텐트에서 구워 먹는 셀프 바비큐. 날 풀리면 물놀이까지 하고 오자.",
-    "policy": "울타리가 있는 텐트 안에서는 리드줄을 풀어도 돼요. 소형견 입장료 3,000원과 1인 텐트 이용료 5,000원이 있어요. 겨울 운영은 예약할 때 확인해 주세요.",
+    "policy": "울타리가 있는 텐트 안에서는 리드줄을 풀어도 돼요. 소형견 입장료 3,000원과 1인 텐트 이용료 5,000원이 있고, 주말과 공휴일은 3시간까지 이용해요. 겨울 운영은 예약할 때 확인해 주세요.",
     "hours": "11:00–21:00 · 월 휴무",
     "parking": "식당 앞 공터에 주차해요.",
     "phone": "031-323-4850",

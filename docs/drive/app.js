@@ -1,4 +1,4 @@
-import { places as basePlaces } from './places.js?v=9';
+import { places as basePlaces } from './places.js?v=10';
 import { sunrisePlaces, sunriseDetails, sunrisePlan } from './sunrise.js?v=3';
 const places = [...basePlaces.map(p => sunriseDetails[p.id] ? {...p, sunrise:sunriseDetails[p.id]} : p), ...sunrisePlaces];
 import { photos } from './photos.js?v=9';
@@ -789,7 +789,7 @@ function showDetail(p) {
       ` : ''}
       ${sun ? `<section class="sunDetail"><h3>일출 포인트</h3><p>${escapeHTML(sun.point)}</p><h3>주차·도보</h3><p>${escapeHTML(sun.parking)} · ${escapeHTML(sun.walk)}</p>${sunrisePlanHTML(p,true)}<h3>반려견 동반·주의사항</h3><p>${escapeHTML(sun.dog)}</p><p>${escapeHTML(sun.status || '')}</p><div class="sunLinks"><a href="https://map.naver.com/p/search/${encodeURIComponent(sun.nav)}" target="_blank" rel="noopener noreferrer">주차/관람 위치 지도 ↗</a><a href="${sun.source}" target="_blank" rel="noopener noreferrer">일출 근거 ↗</a>${sun.parkingSource ? `<a href="${sun.parkingSource}" target="_blank" rel="noopener noreferrer">주차 근거 ↗</a>` : ''}${sun.photoLink ? `<a href="${sun.photoLink}" target="_blank" rel="noopener noreferrer">${escapeHTML(sun.photoLabel || '사진·장소 자료')} ↗</a>` : ''}</div>${sun.photoCredit ? `<small>사진: ${escapeHTML(sun.photoCredit)} · 원본 비율 표시</small>` : ''}</section>` : ''}
       <div class="advice ${p.access}">${badge(p)}${regTag(p)}<b>${p.tip}</b><p>${p.policy}</p>
-        ${p.reg ? `<p class="regNote">2026년 12월 26일에 식약처 ‘반려동물 동반 가능 업소’ 목록에서 확인했어요.</p>` : ''}
+        ${p.reg ? `<p class="regNote">2026년 12월 31일에 식약처 ‘반려동물 동반 가능 업소’ 목록에서 확인했어요.</p>` : ''}
         <a target="_blank" rel="noopener noreferrer" href="${p.source}">${p.source.includes('foodsafetykorea') ? '식약처 등록 목록' : '동반 안내·후기'} ${icon('external')}</a>
       </div>
       <dl>
